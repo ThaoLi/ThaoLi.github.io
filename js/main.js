@@ -5,7 +5,7 @@
  * mounted explicitly so a missing host degrades to static prose.
  */
 
-import { agenda } from "../data/content.js";
+import { agenda, identity } from "../data/content.js";
 import { initPlayground } from "./playground.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -120,13 +120,25 @@ function initSmoothScroll() {
   });
 }
 
+function renderIdentity() {
+  document.title = `${identity.name || 'Research'} — Research`;
+  $$('[data-identity]').forEach(node => {
+    const key = node.dataset.identity, value = identity[key];
+    node.hidden = !value;
+    if (!value) return;
+    if (key === 'github') { node.href = value; node.textContent = `GitHub · ${identity.name}`; }
+    else if (key === 'email') { node.href = `mailto:${value}`; node.textContent = value; }
+    else node.textContent = value;
+  });
+}
 function boot() {
+  renderIdentity();
   renderAgenda();
   initHeader();
   initRail();
   initSmoothScroll();
   try {
-    initPlayground();
+    window.recurrentLab = initPlayground();
   } catch (error) {
     /* The playground is an enhancement. If it cannot mount, the surrounding
      * prose still has to read correctly, so the failure stays in the console. */

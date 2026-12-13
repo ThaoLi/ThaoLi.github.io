@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[Your Name] — Research</title>
+<title>ThaoLi — Research</title>
 <meta name="description" content="How recurrent computation changes a model's predictions, and what determines whether an additional loop helps.">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FBFAF7'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%2333628F' stroke-width='2'/%3E%3C/svg%3E">
@@ -16,7 +16,7 @@
 
 <header class="site-header">
   <div class="header-inner">
-    <a class="header-name" href="#top">[Your Name]</a>
+    <a class="header-name" href="#top" data-identity="name">ThaoLi</a>
     <nav class="header-nav" aria-label="Sections">
       <a href="#current-work">Current Work</a>
       <a href="#playground">Interactive Lab</a>
@@ -47,7 +47,7 @@
 <section class="section section--intro" aria-labelledby="intro-name">
   <div class="wrap">
     <div class="intro-body">
-      <h1 id="intro-name" class="intro-name">[Your Name]</h1>
+      <h1 id="intro-name" class="intro-name" data-identity="name">ThaoLi</h1>
       <p class="intro-lede">I study how neural networks compute and reason, with a particular interest in recurrent computation, internal representations, and the conditions under which additional computation becomes useful.</p>
     </div>
   </div>
@@ -142,14 +142,16 @@
   <div class="wrap">
     <p class="label">Interactive Lab</p>
     <h2 id="pg-title" class="display display--tight">Following relations one loop at a time</h2>
-    <p class="playground-disclosure">Illustrative recurrent model · Not trained language model output.</p>
+    <p class="playground-disclosure">Hand-designed illustrative recurrence · Not trained language model output.</p>
 
+    <noscript><p>The interactive lab requires JavaScript. The research narrative and agenda remain available below.</p></noscript>
     <div class="workspace" id="playground-workspace">
 
       <!-- INPUT -->
       <section class="ws ws--input" aria-labelledby="ws-input">
         <h3 class="ws-title" id="ws-input">Input</h3>
-        <div class="viz viz--task" id="pg-task" role="img" aria-label="The relation chain, the number of hops required, and the question"></div>
+        <div class="task-controls"><label for="pg-start">Starting token</label><select id="pg-start"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select><label for="pg-relations">Relationships</label><select id="pg-relations"><option value="0">A → B → C → D → A</option><option value="1">A → C → D → B → A</option><option value="2">A → D → B → C → A</option></select></div>
+        <div class="viz viz--task" id="pg-task"></div>
 
         <div class="control control--steps">
           <span class="control-label" id="lbl-steps">Required reasoning steps</span>
@@ -159,17 +161,19 @@
             <button type="button" data-steps="3" aria-pressed="false">3</button>
           </div>
           <p class="control-help">How many relationships must be followed to solve the task?</p>
-          <p class="control-read" id="pg-steps-out">Answer: C · 2 hops</p>
+          
         </div>
 
         <h3 class="ws-title ws-title--sub">Starting state</h3>
+        <div class="task-controls"><label for="pg-initial-choice">Initial prediction</label><select id="pg-initial-choice"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
         <div class="control">
           <label class="control-label" for="pg-confidence">Initial confidence</label>
-          <input type="range" id="pg-confidence" min="30" max="90" step="1" value="45">
-          <output class="control-value" for="pg-confidence" id="pg-confidence-out">45%</output>
-          <p class="control-help">How strongly does the model favour its leading candidate before additional computation?</p>
+          <input type="range" id="pg-confidence" min="25" max="99" step="1" value="65">
+          <output class="control-value" for="pg-confidence" id="pg-confidence-out">65%</output>
+          <p class="control-help">How strongly does the model favour its starting prediction?</p>
         </div>
 
+        <details class="advanced" id="pg-initial-details"><summary>Advanced initial distribution</summary><p class="control-help">Adjust relative shares of the other candidates. Shares are normalised; near 25%, they are blended toward equal shares so the selected prediction remains a co-leader. At 25%, all four candidates are equal.</p><label class="alt-control"><span id="pg-alt-label-0"></span><input aria-labelledby="pg-alt-label-0" id="pg-alt-0" type="range" min="0.1" max="5" step="0.1" value="1"></label><label class="alt-control"><span id="pg-alt-label-1"></span><input aria-labelledby="pg-alt-label-1" id="pg-alt-1" type="range" min="0.1" max="5" step="0.1" value="1"></label><label class="alt-control"><span id="pg-alt-label-2"></span><input aria-labelledby="pg-alt-label-2" id="pg-alt-2" type="range" min="0.1" max="5" step="0.1" value="1"></label></details>
         <div class="initial-block">
           <p class="ws-caption">Initial candidate probabilities</p>
           <div id="pg-initial" class="viz viz--initial"></div>
@@ -179,32 +183,36 @@
       <!-- SHARED RECURRENT NETWORK -->
       <section class="ws ws--net" aria-labelledby="ws-net">
         <h3 class="ws-title" id="ws-net">Shared recurrent network</h3>
-        <div class="viz viz--network" id="pg-network" role="img" aria-label="The shared block, the relations it moves mass along, its computed internal quantities, and the hidden state fed back"></div>
+        <p class="mobile-pan-note">Swipe across the network to inspect every stage.</p>
+        <div class="viz viz--network" id="pg-network" role="img" aria-label="Shared latent transformation, applied state, recurrent feedback, and prediction head"></div>
 
         <h3 class="ws-title ws-title--sub">Recurrent computation</h3>
         <div class="control-row">
           <div class="control">
             <label class="control-label" for="pg-loops">Number of loops</label>
-            <input type="range" id="pg-loops" min="1" max="6" step="1" value="4">
+            <input type="range" id="pg-loops" min="0" max="16" step="1" value="4">
             <output class="control-value" for="pg-loops" id="pg-loops-out">4</output>
-            <p class="control-help">How many times is the shared computation block applied?</p>
+            <p class="control-help">How many times is the shared network applied?</p>
           </div>
           <div class="control">
             <label class="control-label" for="pg-eta">Update step size</label>
-            <input type="range" id="pg-eta" min="0" max="2" step="0.05" value="1">
+            <input type="range" id="pg-eta" min="0" max="3" step="0.025" value="1">
             <output class="control-value" for="pg-eta" id="pg-eta-out">1.00×</output>
-            <p class="control-help">How far does the internal state move during each recurrent update?</p>
-            <p class="control-scale" aria-hidden="true"><span>0× frozen</span><span>1× original</span><span>2× amplified</span></p>
+            <p class="control-help">How far does each update move the internal state?</p>
+            <p class="control-scale" aria-hidden="true"><span>0× — No update</span><span>1× — Original update</span><span>3× — Amplified update</span></p>
           </div>
         </div>
 
         <details class="advanced" id="pg-advanced">
           <summary>Control individual updates</summary>
-          <p class="control-help">Each loop applies h ← h + η_t · (Fθ(h) − h). Changing an earlier value recomputes every state after it.</p>
+          <p class="control-help">Each loop has its own update size. Changing an earlier value recomputes all later states. Hidden overrides are preserved when the loop count changes; the global slider replaces all overrides.</p>
           <div class="eta-rows" id="pg-eta-rows"></div>
         </details>
 
-        <button type="button" class="btn btn--quiet" id="pg-reset">Reset</button>
+        <div class="pg-actions"><button type="button" class="btn btn--quiet" id="pg-reset">Reset</button><button type="button" class="btn btn--quiet" id="pg-replay">Replay one update</button></div>
+        <p class="control-help">Pulses show computational order, not measured execution time. Probabilities always read the applied state. Update size is not computation cost.</p>
+        <details class="advanced" id="pg-model-details"><summary>Model details</summary><p>A fixed 12-dimensional recurrence stores two relation-memory banks and a four-dimensional latent readout bank. A fixed orthonormal transform encodes each bank; a separate, fixed linear head maps the final bank to four logits.</p><p><code>h_next = h + η × fθ(h, context)</code><br><code>z = 2 Rᵀ h_readout; p = softmax(z)</code></p><p>The context contains the starting token, the relation permutation and the required 1–3 hops. Memory banks propagate input relations; the update never receives the evaluator’s answer. The readout bank combines leakage, bounded feedback, signed rotational coupling and the current relation message.</p><p>Fixed coefficients: memory 0.45, leak 0.35, feedback 0.65, rotation 0.8, context 1.25. R is the orthonormal 4×4 Hadamard matrix. All coefficients and the prediction head are shared across steps and inputs.</p><p>Lines encode signed contributions to the proposed update, before the multiplier; zero contributions are hidden. Tile intensity uses a fixed smooth magnitude scale. The proposed update can differ substantially from the applied update. Initial confidence is calibrated through the prediction head; it is not a boundary-distance estimate.</p><p>This engineered circuit has a short, finite relation vocabulary and no learned linguistic representations. Rotational feedback can cause errors or repeated revisions. Bounded activations may yield very confident predictions; no logits or hidden states are clipped. <a href="./MODEL.md">Full equations and limitations</a>.</p></details>
+        <p id="pg-error" role="alert" hidden></p>
       </section>
 
       <!-- PREDICTION OUTPUT -->
@@ -218,7 +226,7 @@
       <section class="ws ws--traj" aria-labelledby="ws-traj">
         <h3 class="ws-title" id="ws-traj">Prediction dynamics across loops</h3>
         <div class="viz viz--trajectory" id="pg-traj" role="img" aria-label="Probability of each candidate at the start and after every loop"></div>
-        <p class="viz-focus" id="pg-focus" aria-live="polite"></p>
+        <p class="control-help">Hover or focus a loop to inspect it. Click or press Enter to pin; Escape releases. Leaving returns to the final applied state.</p><button type="button" class="btn btn--quiet" id="pg-unpin" hidden>Return to final state</button><p class="viz-focus" id="pg-focus" aria-live="polite"></p>
       </section>
     </div>
   </div>
@@ -256,7 +264,7 @@
       <figure class="fig fig--full"> … </figure>
       -->
 
-      <p class="footnote">Typical and aggregate quantities average over different populations of token positions; the two denominators are reported alongside each figure rather than folded into a single number.</p>
+      <p class="prose findings-definition">The typical-token statistic is the median per-token departure share D/T. The aggregate statistic is ΣD/ΣT over the same measured positions: it gives more weight to positions with greater total distributional change, rather than counting how many tokens depart from the reference.</p>
     </article>
 
     <!-- Finding 2 -->
@@ -316,7 +324,7 @@
             <text x="420" y="226" class="viz-minuscule" fill="#6b665c">a small step across it changes the prediction.</text>
           </svg>
         </div>
-        <figcaption><span class="fig-num">Fig. 2</span>Schematic, not data. Location, step size and step direction act independently, which is why a single magnitude cannot distinguish predictions that get revised from predictions that do not.</figcaption>
+        <figcaption><span class="fig-num">Fig. 2</span>Schematic, not data. Initial position, update magnitude and update direction jointly determine whether a boundary is crossed; these quantities need not be statistically independent. Update magnitude alone does not determine revision.</figcaption>
       </figure>
 
       <!-- Figure slot: verified comparison against matched controls.
@@ -324,14 +332,14 @@
       -->
 
       <div class="prose">
-        <p>Being susceptible to revision does not make subsequent computation dispensable. Intervening on context refinement in Ouro undoes approximately half of the selected late leader changes studied.</p>
+        <p>Being susceptible to revision does not make subsequent computation dispensable. Freezing context refinement in Ouro undoes approximately half of the selected late leader changes studied. This tests dependence on continued context refinement; it does not establish estimated boundary proximity as a causal mechanism.</p>
       </div>
 
       <!-- Figure slot: context-refinement intervention.
       <figure class="fig"> … </figure>
       -->
 
-      <p class="footnote">Boundary proximity is a correlate of revision, not a causal mechanism: the estimate is taken from the state, and the intervention above is what tests the dependency.</p>
+      
     </article>
 
     <!-- Finding 3 -->
@@ -356,7 +364,7 @@
         <div><dt>Recurrent layer calls</dt><dd>≈ 40% fewer</dd></div>
         <div><dt>Task accuracy</dt><dd>no reduction in the reported evaluation</dd></div>
       </dl>
-      <p class="footnote">Savings are counted in recurrent layer calls, not wall-clock time. Answers are parsed under a fixed extraction procedure; the qualification applies to every accuracy figure reported here.</p>
+      <p class="footnote">Savings are counted in recurrent layer calls, not wall-clock time. The MATH500 accuracy difference has not been separated from answer-parsing effects, so the reported aggregate difference does not establish an accuracy gain.</p>
     </article>
   </div>
 </section>
@@ -366,7 +374,7 @@
   <div class="wrap wrap--narrow">
     <p class="label">Research Agenda</p>
     <h2 id="agenda-title" class="display display--tight">Three questions I keep returning to</h2>
-    <div class="agenda" data-list="agenda"></div>
+    <div class="agenda" data-list="agenda"><div class="agenda-item"><span class="agenda-num">01</span><div class="agenda-text"><h3 class="agenda-q">What makes additional computation useful?</h3><p class="agenda-body">When do extra passes sharpen a prediction, redistribute alternative candidates, or change the leader? I want to identify what the initial state tells us about which kind of computation will be useful.</p></div></div><div class="agenda-item"><span class="agenda-num">02</span><div class="agenda-text"><h3 class="agenda-q">How does learning shape computation?</h3><p class="agenda-body">How do the training objective and data shape the transformation learned by a recurrent block? I am interested in connecting optimisation geometry to the computations that a network actually uses.</p></div></div><div class="agenda-item"><span class="agenda-num">03</span><div class="agenda-text"><h3 class="agenda-q">Can learned mechanisms generalise beyond their training distributions?</h3><p class="agenda-body">Which features of a learned mechanism survive a change in the data distribution? Compositional generalisation offers a way to test whether an explanation identifies something reusable.</p></div></div></div>
   </div>
 </section>
 
@@ -379,8 +387,8 @@
       <p class="tools-status">Experimental research prototype</p>
     </div>
     <div class="prose">
-      <p>An experimental framework for exploring mathematical research problems through theorem-level retrieval, proof attempts, counterexamples, and structured mathematical composition.</p>
-      <p class="tools-note">It is a working tool for my own research, not a claim of autonomous discovery. A worked case study will appear here once one has been run end to end and checked by hand.</p>
+      <p>An experimental framework for investigating mathematical questions in machine learning through theorem-level retrieval, proof attempts, counterexamples, and structured mathematical composition.</p>
+      
     </div>
   </div>
 </section>
@@ -389,21 +397,8 @@
 <section class="section section--compact" id="about" aria-labelledby="about-title">
   <div class="wrap wrap--narrow">
     <p class="label">About</p>
-    <h2 id="about-title" class="display display--sm">About this work</h2>
-    <div class="prose">
-      <p>The thread running through everything above is a single question asked at different scales: what does computation buy, and when? Recurrent language models make that question measurable, because the amount of computation can be varied while the parameters stay fixed.</p>
-      <p>The manuscript behind the findings section is in revision. Nothing on this page reports results that are not in it.</p>
-    </div>
-
-    <!--
-      TO BE FILLED IN BY THE RESEARCHER — rendered once verified:
-      · position, group and years
-      · degrees and institutions
-      · contact address and github handle
-      · CV file (assets/)
-      · acknowledgements, with permission from those named
-    -->
-    <div class="about-meta" data-about-slots hidden></div>
+    <h2 id="about-title" class="display display--sm">Contact</h2>
+    <div class="prose"><p><a data-identity="github" href="https://github.com/ThaoLi">GitHub · ThaoLi</a></p><p data-identity="affiliation" hidden></p><p data-identity="background" hidden></p><a data-identity="email" hidden></a></div>
   </div>
 </section>
 
@@ -411,10 +406,11 @@
 
 <footer class="site-footer">
   <div class="wrap wrap--narrow footer-inner">
-    <p>[Your Name]</p>
+    <p data-identity="name">ThaoLi</p>
   </div>
 </footer>
 
+<div class="pg-tooltip" id="pg-tooltip" role="tooltip" hidden></div>
 <script type="module" src="./js/main.js"></script>
 </body>
 </html>
