@@ -1,0 +1,44 @@
+[Your Name]
+[University / Group] · [City, Country]
+you@example.edu · github.com/[handle]
+
+CURRICULUM VITAE — PLACEHOLDER
+
+This file is a stand-in for the real CV. It ships with the site so that the
+CV link in the header, the introduction and the About section all resolve to
+a real document while the page is being built. Replace it with a PDF of the
+same name (assets/cv-placeholder.pdf) or point the links at cv.pdf.
+
+The page's header, introduction and About section share one hook — the
+[data-cv-link] attribute — so changing the href in index.html in those three
+places is the only edit required. Nothing in JavaScript needs to change.
+
+SUGGESTED STRUCTURE
+-------------------
+Research interests
+    One or two sentences, in the same register as the site: what you study and
+    why it is a question rather than a topic.
+
+Education
+    [Degree, institution, years]
+    [Thesis title, advisor]
+
+Research experience
+    [Position, group, years]
+    Two or three lines each: the question, what you did, what came of it.
+
+Manuscripts and preprints
+    [Authors]. [Title]. Manuscript in revision, [year].
+    Draft available on request — email me.
+
+Talks and posters
+    Only what exists. An empty section is worse than no section.
+
+Teaching and service
+    Optional in a first CV.
+
+Technical background
+    A short list, not a skills matrix.
+
+References
+    Available on request.
