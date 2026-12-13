@@ -1,19 +1,17 @@
-/* main.js — page-level behaviour that is not the playground.
+/* main.js — page behaviour that is not the playground.
  *
- * Renders the lists from data/content.js, keeps the section rail in sync with
- * the reading position, and does the small header/scroll chores. The playground
- * is imported for its side effect: it mounts itself where its markup exists.
+ * Renders the agenda column, keeps the section rail in sync with the reading
+ * position, and handles the header and in-page scrolling. The playground is
+ * mounted explicitly so a missing host degrades to static prose.
  */
 
-import { agenda, lastUpdated, method, notes } from "../data/content.js";
-import "./playground.js";
+import { agenda } from "../data/content.js";
+import { initPlayground } from "./playground.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-/* ——— small DOM builders ————————————————————————————————— */
 
 function elem(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -22,21 +20,8 @@ function elem(tag, className, textContent) {
   return node;
 }
 
-/* ——— S6: method pipeline ——————————————————————————————— */
-function renderMethod() {
-  const host = $("[data-list='method']");
-  if (!host) return;
-  host.textContent = "";
-  method.forEach((step, i) => {
-    const item = elem("div", "step");
-    item.append(elem("span", "step-num", String(i + 1).padStart(2, "0")));
-    item.append(elem("p", "step-name", step.name));
-    item.append(elem("p", "step-text", step.text));
-    host.append(item);
-  });
-}
+/* ——— research agenda ————————————————————————————————— */
 
-/* ——— S7: agenda ——————————————————————————————————————— */
 function renderAgenda() {
   const host = $("[data-list='agenda']");
   if (!host) return;
@@ -45,55 +30,16 @@ function renderAgenda() {
     const item = elem("div", "agenda-item");
     item.append(elem("span", "agenda-num", String(i + 1).padStart(2, "0")));
 
-    const body = elem("div");
-    const q = elem("h3", "agenda-q", entry.question);
-    const p = elem("p", "agenda-body", entry.body);
-    body.append(q, p);
-
-    if (Array.isArray(entry.tags) && entry.tags.length) {
-      const tags = elem("p", "agenda-tags");
-      entry.tags.forEach((tag) => tags.append(elem("span", null, tag)));
-      body.append(tags);
-    }
+    const body = elem("div", "agenda-text");
+    body.append(elem("h3", "agenda-q", entry.question));
+    body.append(elem("p", "agenda-body", entry.body));
     item.append(body);
     host.append(item);
   });
-}
-
-/* ——— S9: notes ——————————————————————————————————————— */
-function renderNotes() {
-  const host = $("[data-list='notes']");
-  const empty = $("[data-notes-empty]");
-  if (!host) return;
-  host.textContent = "";
-
-  if (!notes.length) {
-    if (empty) empty.hidden = false;
-    return;
-  }
-  if (empty) empty.hidden = true;
-
-  notes.forEach((note) => {
-    const item = elem("div", "note-item");
-    item.append(elem("span", "note-date", note.date));
-    const body = elem("div");
-    body.append(elem("p", "note-title", note.title));
-    if (note.summary) body.append(elem("p", "note-sum", note.summary));
-    item.append(body);
-    host.append(item);
-  });
-}
-
-/* ——— last updated ————————————————————————————————————— */
-function renderUpdated() {
-  if (!lastUpdated) return;
-  const host = $("[data-last-updated]");
-  if (!host) return;
-  host.textContent = lastUpdated;
-  host.classList.remove("editable");
 }
 
 /* ——— header: hairline once the page is scrolled ————————— */
+
 function initHeader() {
   const header = $(".site-header");
   if (!header) return;
@@ -115,6 +61,7 @@ function initHeader() {
 }
 
 /* ——— rail: which section is being read ————————————————— */
+
 function initRail() {
   const links = $$(".rail a");
   if (!links.length) return;
@@ -131,7 +78,6 @@ function initRail() {
 
   if (!sections.length || !("IntersectionObserver" in window)) return;
 
-  /* the section occupying the upper half of the viewport wins */
   let current = null;
   const setCurrent = (id) => {
     if (id === current) return;
@@ -153,6 +99,7 @@ function initRail() {
 }
 
 /* ——— in-page links: smooth unless the reader asked otherwise ——— */
+
 function initSmoothScroll() {
   document.addEventListener("click", (event) => {
     const link = event.target.closest("a[href^='#']");
@@ -168,21 +115,23 @@ function initSmoothScroll() {
       block: "start"
     });
     history.replaceState(null, "", `#${id}`);
-    /* move focus for keyboard users without adding a visible outline jump */
     target.setAttribute("tabindex", "-1");
     target.focus({ preventScroll: true });
   });
 }
 
-/* ——— boot ————————————————————————————————————————————— */
 function boot() {
-  renderMethod();
   renderAgenda();
-  renderNotes();
-  renderUpdated();
   initHeader();
   initRail();
   initSmoothScroll();
+  try {
+    initPlayground();
+  } catch (error) {
+    /* The playground is an enhancement. If it cannot mount, the surrounding
+     * prose still has to read correctly, so the failure stays in the console. */
+    console.error("Playground failed to initialise.", error);
+  }
 }
 
 if (document.readyState === "loading") {

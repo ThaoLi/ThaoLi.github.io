@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>[Your Name] — Research</title>
-<meta name="description" content="Research homepage: what additional computation contributes when the same network is applied repeatedly.">
+<meta name="description" content="How recurrent computation changes a model's predictions, and what determines whether an additional loop helps.">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FBFAF7'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%2333628F' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./css/base.css">
@@ -17,27 +17,24 @@
 <header class="site-header">
   <div class="header-inner">
     <a class="header-name" href="#top">[Your Name]</a>
-    <nav class="header-nav" aria-label="Primary">
-      <a href="#current-work">Current work</a>
-      <a href="#agenda">Agenda</a>
-      <span class="header-sep" aria-hidden="true"></span>
-      <a href="./assets/cv-placeholder.txt" data-cv-link>CV</a>
-      <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="mailto:you@example.edu">Email</a>
+    <nav class="header-nav" aria-label="Sections">
+      <a href="#current-work">Current Work</a>
+      <a href="#playground">Interactive Lab</a>
+      <a href="#findings">Research Findings</a>
+      <a href="#agenda">Research Agenda</a>
+      <a href="#tools">Research Tools</a>
+      <a href="#about">About</a>
     </nav>
   </div>
 </header>
 
 <nav class="rail" aria-label="Section navigation">
   <ol>
-    <li><a href="#current-work"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Current work</span></a></li>
-    <li><a href="#playground"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Playground</span></a></li>
-    <li><a href="#tension"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Tension</span></a></li>
-    <li><a href="#question"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Question</span></a></li>
-    <li><a href="#evidence"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Evidence</span></a></li>
-    <li><a href="#method"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Method</span></a></li>
-    <li><a href="#agenda"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Agenda</span></a></li>
-    <li><a href="#tools"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Tools</span></a></li>
+    <li><a href="#current-work"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Current Work</span></a></li>
+    <li><a href="#playground"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Interactive Lab</span></a></li>
+    <li><a href="#findings"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Research Findings</span></a></li>
+    <li><a href="#agenda"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Research Agenda</span></a></li>
+    <li><a href="#tools"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Research Tools</span></a></li>
     <li><a href="#about"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">About</span></a></li>
   </ol>
 </nav>
@@ -45,429 +42,376 @@
 <main id="main">
 <div id="top"></div>
 
-<!-- S0 — identity -->
+<!-- Identity. Contact details, affiliation and a CV link are added here once
+     verified — see the ABOUT section for the slots. -->
 <section class="section section--intro" aria-labelledby="intro-name">
   <div class="wrap">
-    <div class="intro-grid">
-      <div class="intro-body">
-        <p class="eyebrow">AI research<span class="eyebrow-sep">·</span><span class="editable">[University / Group]</span></p>
-        <h1 id="intro-name" class="intro-name">[Your Name]</h1>
-        <p class="intro-lede">I study what a neural network is actually doing when it computes, and what changes when it is allowed to compute for longer.</p>
-        <p class="intro-status">
-          <span class="chip chip--amber">Open to RA / PhD positions</span>
-          <span class="chip chip--quiet">Manuscript in revision</span>
-        </p>
-        <ul class="intro-links">
-          <li><a href="./assets/cv-placeholder.txt" data-cv-link>CV (PDF)</a></li>
-          <li><a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-          <li><a href="mailto:you@example.edu">you@example.edu</a></li>
-        </ul>
-      </div>
-      <figure class="portrait">
-        <img src="./assets/profile-placeholder.svg" width="320" height="320" alt="Placeholder profile illustration" data-portrait>
-        <figcaption>Placeholder image</figcaption>
-      </figure>
+    <div class="intro-body">
+      <h1 id="intro-name" class="intro-name">[Your Name]</h1>
+      <p class="intro-lede">I study how neural networks compute and reason, with a particular interest in recurrent computation, internal representations, and the conditions under which additional computation becomes useful.</p>
     </div>
-    <p class="scaffold-note">V0.1 scaffold — prose and figures marked as placeholders are to be replaced; no results are reported on this page yet.</p>
   </div>
 </section>
 
-<!-- S1 — current work -->
+<!-- Current work -->
 <section class="section" id="current-work" aria-labelledby="cw-title">
   <div class="wrap">
-    <p class="label">Current work</p>
+    <p class="label">Current Work</p>
     <h2 id="cw-title" class="display">Does thinking longer make a model think better?</h2>
     <div class="prose">
-      <p>Most language models spend a fixed amount of computation per token: one pass through a stack of distinct layers, then a prediction. A looped model does something different. It applies the <em>same</em> block several times before committing, which turns the amount of computation into a dial that can be turned at inference time.</p>
-      <p>That dial invites an obvious hope — more computation, better answers — and an obvious suspicion — more computation, same answer with more confidence. Both have been measured. The narrower question underneath them is what this page is about: when one network is applied repeatedly, what does the extra computation actually contribute?</p>
+      <p>Language models can spend additional computation before producing their next token. One way to do this is to repeatedly apply the same neural network to its internal representations.</p>
+      <p>Unlike conventional Transformers, which generally use distinct parameters across successive layers, looped language models reuse a shared computational block.</p>
     </div>
 
     <figure class="fig fig--arch">
-      <div class="viz viz--architecture" data-viz="architecture" role="img" aria-label="Diagram comparing a conventional transformer stack with a looped model that re-applies one shared block"></div>
+      <div class="viz viz--architecture">
+        <svg viewBox="0 0 660 300" role="img" aria-label="A conventional stack with distinct parameters per layer, beside a looped model that re-applies one shared block">
+          <defs>
+            <marker id="arch-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 0 L8 4 L0 8 z" fill="#1b1d20"></path>
+            </marker>
+          </defs>
+
+          <text x="0" y="14" class="viz-kicker">CONVENTIONAL TRANSFORMER</text>
+          <text x="320" y="14" class="viz-kicker">LOOPED TRANSFORMER</text>
+          <line x1="300" y1="0" x2="300" y2="286" stroke="#e5e1d8" stroke-width="1"></line>
+
+          <!-- conventional: four blocks, four distinct parameter tiles -->
+          <g>
+            <rect x="18" y="42" width="96" height="40" fill="#fff" stroke="#1b1d20" stroke-width="1"></rect>
+            <text x="66" y="66" class="viz-small" text-anchor="middle">layer 1</text>
+            <rect x="126" y="42" width="22" height="40" fill="#1f3f5e"></rect>
+            <text x="158" y="66" class="viz-minuscule">W₁</text>
+
+            <rect x="18" y="98" width="96" height="40" fill="#fff" stroke="#1b1d20" stroke-width="1"></rect>
+            <text x="66" y="122" class="viz-small" text-anchor="middle">layer 2</text>
+            <rect x="126" y="98" width="22" height="40" fill="#33628f"></rect>
+            <text x="158" y="122" class="viz-minuscule">W₂</text>
+
+            <rect x="18" y="154" width="96" height="40" fill="#fff" stroke="#1b1d20" stroke-width="1"></rect>
+            <text x="66" y="178" class="viz-small" text-anchor="middle">layer 3</text>
+            <rect x="126" y="154" width="22" height="40" fill="#5b86ae"></rect>
+            <text x="158" y="178" class="viz-minuscule">W₃</text>
+
+            <rect x="18" y="210" width="96" height="40" fill="#fff" stroke="#1b1d20" stroke-width="1"></rect>
+            <text x="66" y="234" class="viz-small" text-anchor="middle">layer 4</text>
+            <rect x="126" y="210" width="22" height="40" fill="#8aa8c4"></rect>
+            <text x="158" y="234" class="viz-minuscule">W₄</text>
+
+            <line x1="66" y1="82" x2="66" y2="96" stroke="#1b1d20" stroke-width="1" marker-end="url(#arch-arrow)"></line>
+            <line x1="66" y1="138" x2="66" y2="152" stroke="#1b1d20" stroke-width="1" marker-end="url(#arch-arrow)"></line>
+            <line x1="66" y1="194" x2="66" y2="208" stroke="#1b1d20" stroke-width="1" marker-end="url(#arch-arrow)"></line>
+            <text x="18" y="278" class="viz-minuscule">four sets of parameters, used once each</text>
+          </g>
+
+          <!-- looped: one block, one parameter tile, reused -->
+          <g>
+            <rect x="322" y="98" width="120" height="96" fill="#fff" stroke="#1b1d20" stroke-width="1.4"></rect>
+            <text x="382" y="132" class="viz-small" text-anchor="middle">shared block</text>
+            <text x="382" y="150" class="viz-minuscule" text-anchor="middle">applied n times</text>
+            <rect x="454" y="98" width="22" height="96" fill="#33628f"></rect>
+            <text x="486" y="150" class="viz-minuscule">W  ·  one copy</text>
+
+            <line x1="382" y1="60" x2="382" y2="94" stroke="#1b1d20" stroke-width="1" marker-end="url(#arch-arrow)"></line>
+            <text x="394" y="60" class="viz-minuscule">h</text>
+
+            <path d="M322 138 C 268 138, 268 214, 372 214" fill="none" stroke="#a87328" stroke-width="1.6" marker-end="url(#arch-arrow)"></path>
+            <text x="236" y="234" class="viz-minuscule" fill="#a87328">hidden state returns</text>
+
+            <line x1="382" y1="198" x2="382" y2="238" stroke="#1b1d20" stroke-width="1" marker-end="url(#arch-arrow)"></line>
+            <text x="394" y="256" class="viz-minuscule">next-token distribution</text>
+
+            <text x="322" y="278" class="viz-minuscule">one set of parameters, applied repeatedly</text>
+          </g>
+        </svg>
+      </div>
       <figcaption>
         <span class="fig-num">Fig. 1</span>
-        <span>A conventional stack (left) assigns different parameters to each successive layer. A looped model (right) returns the output of one block to that same block's input, so every step reuses one set of weights.</span>
+        <span>Depth by width versus depth by repetition. The looped model has one parameter set, so every application is the same function of whatever state it is given.</span>
       </figcaption>
     </figure>
 
-    <p class="aside-note"><span class="aside-tag">Note</span> That additional inference computation often helps is already well studied. What it contributes, step by step, is less settled — and that is the part that can be measured.</p>
+    <div class="prose">
+      <p>But once an initial prediction has formed, what does each additional computation actually contribute?</p>
+    </div>
   </div>
 </section>
 
-<!-- S2 — playground -->
+<!-- Interactive lab -->
 <section class="section section--paper" id="playground" aria-labelledby="pg-title">
   <div class="wrap">
-    <p class="label">Interactive</p>
-    <h2 id="pg-title" class="display display--tight">Inside a looped language model</h2>
-    <div class="prose">
-      <p>The workspace below is a scaffold. It runs a hand-specified recurrence over four candidate tokens — not a trained network — and its purpose is to test whether an interface can show one specific phenomenon clearly before any real model is attached to it.</p>
-    </div>
-    <p class="notice" data-prototype-notice>
-      <span class="notice-tag">Illustrative prototype</span>
-      Not trained model output. Numbers come from a fixed recurrence defined in <code>js/demo-engine.js</code>; they describe the interface, not a language model.
-    </p>
+    <p class="label">Interactive Lab</p>
+    <h2 id="pg-title" class="display display--tight">Following relations one loop at a time</h2>
+    <p class="playground-disclosure">Illustrative recurrent model · Not trained language model output.</p>
 
-    <div class="workspace" data-playground>
-      <!-- A -->
-      <section class="panel panel--a" aria-labelledby="panel-a">
-        <h3 class="panel-title" id="panel-a"><span class="panel-tag">A</span> Input and context</h3>
-        <div class="token-sequence" aria-label="Input token sequence">
-          <span class="token">A</span><span class="seq-arrow" aria-hidden="true">→</span><span class="token">B</span><span class="seq-arrow" aria-hidden="true">→</span><span class="token token--pending">C</span>
-        </div>
-        <p class="panel-note">Three tokens seen; the model is about to predict the next one.</p>
+    <div class="workspace" id="playground-workspace">
 
-        <div class="control">
-          <span class="control-label" id="lbl-preset">Example context</span>
-          <div class="segmented" role="group" aria-labelledby="lbl-preset" data-segmented="preset">
-            <button type="button" data-preset="refine" aria-pressed="false">Committed</button>
-            <button type="button" data-preset="revise" aria-pressed="true">Open</button>
-            <button type="button" data-preset="reconsider" aria-pressed="false">Revisable</button>
+      <!-- INPUT -->
+      <section class="ws ws--input" aria-labelledby="ws-input">
+        <h3 class="ws-title" id="ws-input">Input</h3>
+        <div class="viz viz--task" id="pg-task" role="img" aria-label="The relation chain, the number of hops required, and the question"></div>
+
+        <div class="control control--steps">
+          <span class="control-label" id="lbl-steps">Required reasoning steps</span>
+          <div class="segmented segmented--sm" role="group" aria-labelledby="lbl-steps">
+            <button type="button" data-steps="1" aria-pressed="false">1</button>
+            <button type="button" data-steps="2" aria-pressed="true">2</button>
+            <button type="button" data-steps="3" aria-pressed="false">3</button>
           </div>
+          <p class="control-help">How many relationships must be followed to solve the task?</p>
+          <p class="control-read" id="pg-steps-out">Answer: C · 2 hops</p>
         </div>
 
+        <h3 class="ws-title ws-title--sub">Starting state</h3>
         <div class="control">
-          <label class="control-label" for="ctl-complexity">Task complexity</label>
-          <input type="range" id="ctl-complexity" min="0" max="1" step="0.01" value="0.5" data-control="complexity">
-          <output class="control-value" for="ctl-complexity" data-out="complexity">0.50</output>
+          <label class="control-label" for="pg-confidence">Initial confidence</label>
+          <input type="range" id="pg-confidence" min="30" max="90" step="1" value="45">
+          <output class="control-value" for="pg-confidence" id="pg-confidence-out">45%</output>
+          <p class="control-help">How strongly does the model favour its leading candidate before additional computation?</p>
         </div>
-        <div class="control">
-          <label class="control-label" for="ctl-context">Context information</label>
-          <input type="range" id="ctl-context" min="0" max="1" step="0.01" value="0.6" data-control="context">
-          <output class="control-value" for="ctl-context" data-out="context">0.60</output>
-        </div>
-        <div class="control">
-          <label class="control-label" for="ctl-distractor">Distractor strength</label>
-          <input type="range" id="ctl-distractor" min="0" max="1" step="0.01" value="0.15" data-control="distractor">
-          <output class="control-value" for="ctl-distractor" data-out="distractor">0.15</output>
+
+        <div class="initial-block">
+          <p class="ws-caption">Initial candidate probabilities</p>
+          <div id="pg-initial" class="viz viz--initial"></div>
         </div>
       </section>
 
-      <!-- B -->
-      <section class="panel panel--b" aria-labelledby="panel-b">
-        <h3 class="panel-title" id="panel-b"><span class="panel-tag">B</span> Shared recurrent network</h3>
-        <div class="viz viz--network" data-viz="network" role="img" aria-label="Shared block reused across recurrent steps">
+      <!-- SHARED RECURRENT NETWORK -->
+      <section class="ws ws--net" aria-labelledby="ws-net">
+        <h3 class="ws-title" id="ws-net">Shared recurrent network</h3>
+        <div class="viz viz--network" id="pg-network" role="img" aria-label="The shared block, the relations it moves mass along, its computed internal quantities, and the hidden state fed back"></div>
+
+        <h3 class="ws-title ws-title--sub">Recurrent computation</h3>
+        <div class="control-row">
+          <div class="control">
+            <label class="control-label" for="pg-loops">Number of loops</label>
+            <input type="range" id="pg-loops" min="1" max="6" step="1" value="4">
+            <output class="control-value" for="pg-loops" id="pg-loops-out">4</output>
+            <p class="control-help">How many times is the shared computation block applied?</p>
+          </div>
+          <div class="control">
+            <label class="control-label" for="pg-eta">Update step size</label>
+            <input type="range" id="pg-eta" min="0" max="2" step="0.05" value="1">
+            <output class="control-value" for="pg-eta" id="pg-eta-out">1.00×</output>
+            <p class="control-help">How far does the internal state move during each recurrent update?</p>
+            <p class="control-scale" aria-hidden="true"><span>0× frozen</span><span>1× original</span><span>2× amplified</span></p>
+          </div>
         </div>
-        <p class="panel-note">One block, one set of parameters, applied repeatedly. The highlighted ring marks the step currently being read out in panel D.</p>
+
+        <details class="advanced" id="pg-advanced">
+          <summary>Control individual updates</summary>
+          <p class="control-help">Each loop applies h ← h + η_t · (Fθ(h) − h). Changing an earlier value recomputes every state after it.</p>
+          <div class="eta-rows" id="pg-eta-rows"></div>
+        </details>
+
+        <button type="button" class="btn btn--quiet" id="pg-reset">Reset</button>
       </section>
 
-      <!-- C -->
-      <section class="panel panel--c" aria-labelledby="panel-c">
-        <h3 class="panel-title" id="panel-c"><span class="panel-tag">C</span> Recurrent computation</h3>
-        <div class="control">
-          <label class="control-label" for="ctl-loops">Loops</label>
-          <input type="range" id="ctl-loops" min="1" max="6" step="1" value="4" data-control="loops">
-          <output class="control-value" for="ctl-loops" data-out="loops">4</output>
-        </div>
-        <div class="control control--select">
-          <label class="control-label" for="ctl-initial">Initial state</label>
-          <select id="ctl-initial" data-control="initial">
-            <option value="unsettled">Unsettled</option>
-            <option value="settled" selected>Partially settled</option>
-            <option value="committed">Committed</option>
-          </select>
-        </div>
-        <div class="control">
-          <label class="control-label" for="ctl-readout">Readout temperature</label>
-          <input type="range" id="ctl-readout" min="0.5" max="2" step="0.01" value="1" data-control="readout">
-          <output class="control-value" for="ctl-readout" data-out="readout">1.00</output>
-        </div>
-        <p class="panel-note">Temperature rescales the readout only. It cannot reorder candidates — that is the point of the next section.</p>
-        <button type="button" class="btn btn--quiet" data-action="reset">Reset</button>
+      <!-- PREDICTION OUTPUT -->
+      <section class="ws ws--out" aria-labelledby="ws-out">
+        <h3 class="ws-title" id="ws-out">Prediction</h3>
+        <div id="pg-output" class="viz viz--output"></div>
+        <p class="ws-verdict" id="pg-verdict"></p>
       </section>
 
-      <!-- D -->
-      <section class="panel panel--d" aria-labelledby="panel-d">
-        <h3 class="panel-title" id="panel-d"><span class="panel-tag">D</span> Output</h3>
-
-        <div class="output-block">
-          <div class="output-head">
-            <h4 class="output-title">Candidate probabilities</h4>
-            <span class="output-meta" data-readout-label>loop 4 of 4</span>
-          </div>
-          <div class="viz viz--bars" data-viz="bars" role="img" aria-label="Candidate token probabilities at the current loop"></div>
-        </div>
-
-        <div class="output-block">
-          <div class="output-head">
-            <h4 class="output-title">Ranking</h4>
-            <span class="output-meta" data-rank-summary>—</span>
-          </div>
-          <div class="ranking" data-viz="ranking"></div>
-        </div>
-
-        <div class="output-block">
-          <div class="output-head">
-            <h4 class="output-title">Prediction trajectory across loops</h4>
-            <span class="output-meta" data-trajectory-meta>—</span>
-          </div>
-          <div class="viz viz--trajectory" data-viz="trajectory" role="img" aria-label="Candidate probability across recurrent steps"></div>
-        </div>
-
-        <div class="output-block">
-          <div class="output-head">
-            <h4 class="output-title">Readout state per loop</h4>
-            <span class="output-meta">normalised logits</span>
-          </div>
-          <div class="viz viz--strip" data-viz="strip" role="img" aria-label="Readout state of each candidate at each loop"></div>
-        </div>
-
-        <p class="sr-only" aria-live="polite" data-live></p>
+      <!-- DYNAMICS -->
+      <section class="ws ws--traj" aria-labelledby="ws-traj">
+        <h3 class="ws-title" id="ws-traj">Prediction dynamics across loops</h3>
+        <div class="viz viz--trajectory" id="pg-traj" role="img" aria-label="Probability of each candidate at the start and after every loop"></div>
+        <p class="viz-focus" id="pg-focus" aria-live="polite"></p>
       </section>
     </div>
   </div>
 </section>
-
-<!-- S3 — tension -->
-<section class="section" id="tension" aria-labelledby="tension-title">
-  <div class="wrap">
-    <p class="label">The gap</p>
-    <h2 id="tension-title" class="display display--tight">What does additional computation actually change?</h2>
-    <div class="prose">
-      <p>The natural reading of extra computation is that it sharpens what was already there: the same leading candidate, held with more conviction. On that reading, a single number — a temperature — should describe the change, and confidence should be the whole story.</p>
-      <p>Try to fit it. Below, one distribution is the model's first prediction rescaled by a temperature you choose; the other is what repeated computation actually produced. If temperature were the whole story, the two would coincide.</p>
-    </div>
-
-    <div class="compare" data-compare>
-      <div class="compare-head">
-        <div>
-          <h3 class="compare-title">Can temperature explain the change?</h3>
-          <p class="compare-lede">The leading candidate is unchanged. Try to reproduce the final distribution by rescaling the initial one.</p>
-        </div>
-        <div class="segmented segmented--sm" role="group" aria-label="Example" data-segmented="compare-preset">
-          <button type="button" data-cpreset="refine" aria-pressed="false">Example A</button>
-          <button type="button" data-cpreset="revise" aria-pressed="true">Example B</button>
-        </div>
-      </div>
-
-      <div class="compare-grid">
-        <div class="compare-fig">
-          <div class="viz viz--compare" data-viz="compare" role="img" aria-label="Reference distribution versus actual recurrent output"></div>
-        </div>
-        <div class="compare-side">
-          <div class="compare-metric">
-            <span class="compare-metric-label">Unmatched probability mass (TV)</span>
-            <span class="compare-metric-value" data-metric="tv">—</span>
-          </div>
-          <div class="compare-metric compare-metric--quiet">
-            <span class="compare-metric-label">Best achievable temperature</span>
-            <span class="compare-metric-value" data-metric="t">—</span>
-          </div>
-          <div class="control control--inline">
-            <label class="control-label" for="cmp-temp">Temperature</label>
-            <input type="range" id="cmp-temp" min="0.5" max="2" step="0.01" value="1" data-control="compare-temp">
-            <output class="control-value" for="cmp-temp" data-out="compare-temp">1.00</output>
-          </div>
-          <div class="compare-actions">
-            <button type="button" class="btn btn--quiet" data-action="best-temp">Fit best temperature</button>
-            <button type="button" class="btn btn--quiet" data-action="reset-compare">Reset</button>
-          </div>
-          <p class="compare-verdict" data-verdict>—</p>
-        </div>
-      </div>
-      <p class="compare-foot">Synthetic four-candidate distributions from the prototype recurrence above. Total variation is used for demonstration; it is not a claim about the measurement protocol of the manuscript.</p>
-    </div>
-  </div>
-</section>
-
-<!-- S4 — question -->
-<section class="section section--question" id="question" aria-labelledby="q-title">
+<!-- Transition: text only, deliberately unadorned -->
+<section class="section section--compact transition" aria-labelledby="transition-lede">
   <div class="wrap wrap--narrow">
-    <p class="label">The question</p>
-    <p id="q-title" class="statement">The same computation can have different effects on different tokens. What determines those effects?</p>
-    <div class="prose prose--after">
-      <p>If that holds, then the size of the change is not the interesting quantity. What matters is which kind of change occurred, and what in the model's state decided it. That reframes the object of study from the amount of computation to its preconditions — and it is the question the rest of this page is organised around.</p>
-    </div>
+    <p id="transition-lede" class="prose prose--lead">Repeated computation does not necessarily produce the same kind of change. A model may become more confident in its current prediction, redistribute probability among alternative candidates, or revise its leading prediction entirely.</p>
+    <p class="question-line">The same computation can have different effects on different tokens. What determines those effects?</p>
+    <p class="prose">My current research investigates how these differences emerge in real looped language models, what their internal representations reveal, and whether they can be anticipated before the remaining computation takes place.</p>
   </div>
 </section>
 
-<!-- S5 — evidence -->
-<section class="section" id="evidence" aria-labelledby="ev-title">
+<!-- Research findings -->
+<section class="section" id="findings" aria-labelledby="fd-title">
   <div class="wrap">
-    <p class="label">Empirical work</p>
-    <h2 id="ev-title" class="display display--tight">What happens in real language models?</h2>
-    <div class="prose">
-      <p>Three questions organise the empirical part of this work: how much of the change is ordinary sharpening, what decides whether a prediction can be revised at all, and whether the value of another loop can be known before paying for it. Results, sample sizes and conditions are recorded with each figure and will be filled in from the manuscript.</p>
-    </div>
+    <p class="label">Research Findings</p>
+    <h2 id="fd-title" class="display">What Do Loops Do?</h2>
+    <p class="findings-sub">Research preview <span aria-hidden="true">·</span> Manuscript in revision</p>
 
-    <!-- Evidence 01 -->
-    <article class="ev ev--split">
-      <div class="ev-text">
-        <p class="ev-num">Evidence 01</p>
-        <h3 class="ev-title">Measuring recurrent change</h3>
-        <p class="ev-question">How much of what happens across loops is just sharpening — and how much is something else?</p>
-        <div class="ev-slot" data-slot="result"></div>
-        <p class="ev-interpretation" data-slot="interpretation"></p>
-        <dl class="ev-meta">
-          <div><dt>Status</dt><dd>Manuscript in revision</dd></div>
-          <div><dt>Conditions</dt><dd>Reserved</dd></div>
-          <div><dt>n</dt><dd>Reserved</dd></div>
-        </dl>
+    <!-- Finding 1 -->
+    <article class="finding" aria-labelledby="f1-title">
+      <div class="finding-head">
+        <p class="finding-num">Finding 1</p>
+        <h3 class="finding-title" id="f1-title">What do additional loops actually change?</h3>
       </div>
-      <figure class="fig">
-        <div class="fig-frame" style="--fig-ratio:16/9">
-          <span class="fig-tag">Figure placeholder 01</span>
-          <span class="fig-desc">Tempering versus residual distributional change, token level</span>
-        </div>
-        <figcaption><span class="fig-num">Fig. 2</span> Reserved for the primary measurement figure. No curve is drawn until the manuscript is released.</figcaption>
-      </figure>
+      <div class="prose">
+        <p>An unchanged leading prediction does not imply that additional computation has left the predictive distribution unchanged.</p>
+        <p>In Ouro, we use temperature scaling as a reference for changes that preserve candidate ordering. This reference accounts for most of the distributional change at a typical token position. However, more than half of the aggregate distributional change in each studied mathematical condition remains unexplained by tempering.</p>
+        <p>These observations motivate a closer examination of the heterogeneous behaviours that emerge across recurrent computation.</p>
+      </div>
+
+      <!-- Figure slot: typical-token versus aggregate distributional change.
+           Rendered only once the manuscript figure is approved.
+      <figure class="fig fig--full"> … </figure>
+      -->
+
+      <p class="footnote">Typical and aggregate quantities average over different populations of token positions; the two denominators are reported alongside each figure rather than folded into a single number.</p>
     </article>
 
-    <!-- Evidence 02 -->
-    <article class="ev ev--stack">
-      <div class="ev-head">
-        <div>
-          <p class="ev-num">Evidence 02</p>
-          <h3 class="ev-title">Understanding prediction revisions</h3>
-        </div>
-        <p class="ev-question">What decides whether additional computation can revise a prediction, rather than only confirm it?</p>
+    <!-- Finding 2 -->
+    <article class="finding" aria-labelledby="f2-title">
+      <div class="finding-head">
+        <p class="finding-num">Finding 2</p>
+        <h3 class="finding-title" id="f2-title">What makes a prediction susceptible to revision?</h3>
       </div>
-      <figure class="fig fig--full">
-        <div class="fig-frame" style="--fig-ratio:21/9">
-          <span class="fig-tag">Figure placeholder 02</span>
-          <span class="fig-desc">Decision-boundary geometry and the effect of a context intervention</span>
+      <div class="prose">
+        <p>If the same recurrent network can produce different predictive changes, what distinguishes the internal states associated with those changes?</p>
+        <p>Our analysis compares the geometry of initial representations, the magnitude of subsequent updates, and the measured local response to recurrent transformations.</p>
+        <p>For deliberation-labelled trajectories, estimated boundary proximity is a more distinctive feature than relative update magnitude or the measured update-normalised local response, when compared with matched controls.</p>
+      </div>
+
+      <figure class="fig fig--geom">
+        <div class="viz viz--schematic">
+          <svg viewBox="0 0 660 260" role="img" aria-label="Schematic: two starting points, one far from the decision boundary and one near it, with updates of different size and direction">
+            <defs>
+              <marker id="geom-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0 L8 4 L0 8 z" fill="#1b1d20"></path>
+              </marker>
+              <marker id="geom-arrow-amber" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0 L8 4 L0 8 z" fill="#a87328"></path>
+              </marker>
+            </defs>
+
+            <!-- decision boundary -->
+            <line x1="196" y1="16" x2="196" y2="244" stroke="#1b1d20" stroke-width="1.2" stroke-dasharray="5 4"></line>
+            <text x="204" y="28" class="viz-minuscule">decision boundary</text>
+            <text x="188" y="252" class="viz-minuscule" text-anchor="end">favours A</text>
+            <text x="204" y="252" class="viz-minuscule">favours B</text>
+
+            <!-- far from the boundary, large update, no crossing -->
+            <circle cx="72" cy="110" r="4.5" fill="#1b1d20"></circle>
+            <text x="72" y="96" class="viz-minuscule" text-anchor="middle">start</text>
+            <line x1="72" y1="110" x2="152" y2="96" stroke="#1b1d20" stroke-width="1.6" marker-end="url(#geom-arrow)"></line>
+            <text x="150" y="82" class="viz-minuscule" text-anchor="middle">large update</text>
+            <text x="150" y="132" class="viz-minuscule" text-anchor="middle">same side</text>
+
+            <!-- near the boundary, small update, crossing -->
+            <circle cx="172" cy="196" r="4.5" fill="#1b1d20"></circle>
+            <text x="172" y="216" class="viz-minuscule" text-anchor="middle">start</text>
+            <line x1="172" y1="196" x2="228" y2="180" stroke="#a87328" stroke-width="1.6" marker-end="url(#geom-arrow-amber)"></line>
+            <text x="240" y="200" class="viz-minuscule" fill="#a87328">small update</text>
+            <text x="240" y="214" class="viz-minuscule" fill="#a87328">crosses</text>
+
+            <!-- displacement, not speed -->
+            <line x1="330" y1="150" x2="400" y2="150" stroke="#e5e1d8" stroke-width="1"></line>
+            <text x="420" y="46" class="viz-small">Three quantities, three different roles</text>
+            <text x="420" y="72" class="viz-minuscule">location</text>
+            <text x="420" y="88" class="viz-minuscule" fill="#6b665c">how far the initial state sits from the boundary</text>
+            <text x="420" y="118" class="viz-minuscule">magnitude</text>
+            <text x="420" y="134" class="viz-minuscule" fill="#6b665c">how far the state moves</text>
+            <text x="420" y="164" class="viz-minuscule">direction</text>
+            <text x="420" y="180" class="viz-minuscule" fill="#6b665c">which side the movement points toward</text>
+            <text x="420" y="212" class="viz-minuscule" fill="#6b665c">A large step away from the boundary changes nothing;</text>
+            <text x="420" y="226" class="viz-minuscule" fill="#6b665c">a small step across it changes the prediction.</text>
+          </svg>
         </div>
-        <figcaption><span class="fig-num">Fig. 3</span> Reserved for the mechanism figure and its intervention panel.</figcaption>
+        <figcaption><span class="fig-num">Fig. 2</span>Schematic, not data. Location, step size and step direction act independently, which is why a single magnitude cannot distinguish predictions that get revised from predictions that do not.</figcaption>
       </figure>
-      <div class="ev-cols">
-        <div class="ev-slot" data-slot="result"></div>
-        <div>
-          <p class="ev-interpretation" data-slot="interpretation"></p>
-          <dl class="ev-meta ev-meta--row">
-            <div><dt>Status</dt><dd>Analysis complete, in revision</dd></div>
-            <div><dt>Intervention</dt><dd>Reserved</dd></div>
-            <div><dt>n</dt><dd>Reserved</dd></div>
-          </dl>
-        </div>
+
+      <!-- Figure slot: verified comparison against matched controls.
+      <figure class="fig"> … </figure>
+      -->
+
+      <div class="prose">
+        <p>Being susceptible to revision does not make subsequent computation dispensable. Intervening on context refinement in Ouro undoes approximately half of the selected late leader changes studied.</p>
       </div>
+
+      <!-- Figure slot: context-refinement intervention.
+      <figure class="fig"> … </figure>
+      -->
+
+      <p class="footnote">Boundary proximity is a correlate of revision, not a causal mechanism: the estimate is taken from the state, and the intervention above is what tests the dependency.</p>
     </article>
 
-    <!-- Evidence 03 -->
-    <article class="ev ev--centered">
-      <p class="ev-num">Evidence 03</p>
-      <h3 class="ev-title">Anticipating additional computation</h3>
-      <p class="ev-question">Can the value of another loop be predicted from the state before it runs?</p>
-      <div class="ev-slot" data-slot="result"></div>
-      <figure class="fig fig--narrow">
-        <div class="fig-frame" style="--fig-ratio:4/3">
-          <span class="fig-tag">Figure placeholder 03</span>
-          <span class="fig-desc">Early-state signal versus realised gain from further loops</span>
-        </div>
-        <figcaption><span class="fig-num">Fig. 4</span> Reserved for the adaptive-computation figure and its compute–performance trade-off.</figcaption>
-      </figure>
-      <p class="ev-interpretation" data-slot="interpretation"></p>
-      <dl class="ev-meta ev-meta--center">
-        <div><dt>Status</dt><dd>Preliminary</dd></div>
-        <div><dt>Baselines</dt><dd>Reserved</dd></div>
-        <div><dt>n</dt><dd>Reserved</dd></div>
+    <!-- Finding 3 -->
+    <article class="finding" aria-labelledby="f3-title">
+      <div class="finding-head">
+        <p class="finding-num">Finding 3</p>
+        <h3 class="finding-title" id="f3-title">Can we anticipate computational needs?</h3>
+      </div>
+      <div class="prose">
+        <p>If recurrent behaviour depends partly on the state from which computation begins, aspects of that behaviour may be predictable before the remaining loops are executed.</p>
+        <p>We find that subsequent trajectory signals are partly readable from early hidden states. These signals can then inform adaptive allocation of recurrent computation.</p>
+      </div>
+
+      <!-- Figure slot: full recurrent computation versus signal-guided adaptive
+           computation. Numbers below are the reported figures; the plot itself
+           is rendered once the manuscript figure is approved.
+      <figure class="fig fig--full"> … </figure>
+      -->
+
+      <dl class="finding-numbers">
+        <div><dt>Held-out problems</dt><dd>1,539</dd></div>
+        <div><dt>Recurrent layer calls</dt><dd>≈ 40% fewer</dd></div>
+        <div><dt>Task accuracy</dt><dd>no reduction in the reported evaluation</dd></div>
       </dl>
+      <p class="footnote">Savings are counted in recurrent layer calls, not wall-clock time. Answers are parsed under a fixed extraction procedure; the qualification applies to every accuracy figure reported here.</p>
     </article>
   </div>
 </section>
 
-<!-- S6 — method -->
-<section class="section section--compact" id="method" aria-labelledby="method-title">
-  <div class="wrap">
-    <p class="label">How I work</p>
-    <h2 id="method-title" class="display display--sm">Observe, measure, explain, intervene, evaluate</h2>
-    <div class="pipeline" data-list="method"></div>
-    <p class="footnote">A working method rather than a validated general claim: these are the steps this project actually follows, in this order.</p>
-  </div>
-</section>
-
-<!-- S7 — agenda -->
+<!-- Research agenda -->
 <section class="section" id="agenda" aria-labelledby="agenda-title">
-  <div class="wrap">
-    <p class="label">Agenda</p>
-    <h2 id="agenda-title" class="display display--tight">Questions I want to pursue</h2>
+  <div class="wrap wrap--narrow">
+    <p class="label">Research Agenda</p>
+    <h2 id="agenda-title" class="display display--tight">Three questions I keep returning to</h2>
     <div class="agenda" data-list="agenda"></div>
-    <p class="agenda-cta">If your group works on any of these, I would like to hear about it. <a href="mailto:you@example.edu">you@example.edu</a></p>
   </div>
 </section>
 
-<!-- S8 — tools -->
+<!-- Research tools -->
 <section class="section section--compact" id="tools" aria-labelledby="tools-title">
-  <div class="wrap">
-    <p class="label">Research tools</p>
-    <div class="tools-grid">
-      <div class="tools-intro">
-        <h2 id="tools-title" class="display display--sm">Mathematical Research Discovery</h2>
-        <p><span class="chip chip--quiet">Experimental research prototype</span></p>
-        <p class="tools-body">A small system for searching mathematical statements rather than proving a fixed goal: propose a candidate relationship, test it against examples, and keep what survives. It is an attempt to make the hypothesis-forming part of my own work explicit and inspectable.</p>
-      </div>
-      <div class="tools-detail">
-        <div class="tools-block">
-          <h3 class="tools-sub">Methodological overview</h3>
-          <p class="tools-body">Reserved. The overview will describe the search procedure, the acceptance test, and what counts as a failure.</p>
-        </div>
-        <div class="tools-block">
-          <h3 class="tools-sub">Selected case study</h3>
-          <div class="fig-frame fig-frame--flat" style="--fig-ratio:16/7">
-            <span class="fig-tag">Case study placeholder</span>
-            <span class="fig-desc">One worked example, end to end</span>
-          </div>
-        </div>
-        <p class="tools-foot">Repository link reserved — no evaluation is claimed yet.</p>
-      </div>
+  <div class="wrap wrap--narrow">
+    <p class="label">Research Tools</p>
+    <div class="tools-head">
+      <h2 id="tools-title" class="display display--sm">Mathematical Research Discovery</h2>
+      <p class="tools-status">Experimental research prototype</p>
+    </div>
+    <div class="prose">
+      <p>An experimental framework for exploring mathematical research problems through theorem-level retrieval, proof attempts, counterexamples, and structured mathematical composition.</p>
+      <p class="tools-note">It is a working tool for my own research, not a claim of autonomous discovery. A worked case study will appear here once one has been run end to end and checked by hand.</p>
     </div>
   </div>
 </section>
 
-<!-- S9 — about -->
+<!-- About -->
 <section class="section section--compact" id="about" aria-labelledby="about-title">
-  <div class="wrap">
+  <div class="wrap wrap--narrow">
     <p class="label">About</p>
-    <h2 id="about-title" class="display display--sm">Background and contact</h2>
-
-    <div class="about-grid">
-      <div class="about-block">
-        <h3 class="about-sub">Research background</h3>
-        <p>Reserved. A short account of how I arrived at recurrent computation, and what I was doing before.</p>
-      </div>
-      <div class="about-block">
-        <h3 class="about-sub">Academic experience</h3>
-        <ul class="plain-list">
-          <li><span class="editable">[Position, group, years]</span></li>
-          <li><span class="editable">[Degree, institution, years]</span></li>
-        </ul>
-      </div>
-      <div class="about-block">
-        <h3 class="about-sub">Collaborators &amp; acknowledgments</h3>
-        <p>Reserved. Named collaborators, advisors and funding to be added with their permission.</p>
-      </div>
-      <div class="about-block">
-        <h3 class="about-sub">Status</h3>
-        <p>Manuscript in revision. The prototype on this page is independent of it and contains no unpublished results.</p>
-      </div>
-      <div class="about-block">
-        <h3 class="about-sub">Research opportunities</h3>
-        <p>Open to research assistant and PhD positions starting next cycle. CV on request; the two-page research statement is available by email.</p>
-      </div>
-      <div class="about-block">
-        <h3 class="about-sub">Contact</h3>
-        <ul class="plain-list">
-          <li><a href="mailto:you@example.edu">you@example.edu</a></li>
-          <li><a href="https://github.com/" target="_blank" rel="noopener noreferrer">github.com/[handle]</a></li>
-          <li><a href="./assets/cv-placeholder.txt" data-cv-link>CV</a></li>
-        </ul>
-      </div>
+    <h2 id="about-title" class="display display--sm">About this work</h2>
+    <div class="prose">
+      <p>The thread running through everything above is a single question asked at different scales: what does computation buy, and when? Recurrent language models make that question measurable, because the amount of computation can be varied while the parameters stay fixed.</p>
+      <p>The manuscript behind the findings section is in revision. Nothing on this page reports results that are not in it.</p>
     </div>
 
-    <div class="notes">
-      <h3 class="about-sub">Research notes</h3>
-      <div data-list="notes"></div>
-      <p class="notes-empty" data-notes-empty>No notes published yet. Drafts are kept until they are worth defending — this space will hold short notes on measurement choices rather than a list of publications.</p>
-    </div>
-
-    <p class="updated">Last updated <span class="editable" data-last-updated>[YYYY-MM]</span></p>
+    <!--
+      TO BE FILLED IN BY THE RESEARCHER — rendered once verified:
+      · position, group and years
+      · degrees and institutions
+      · contact address and github handle
+      · CV file (assets/)
+      · acknowledgements, with permission from those named
+    -->
+    <div class="about-meta" data-about-slots hidden></div>
   </div>
 </section>
 
 </main>
 
 <footer class="site-footer">
-  <div class="wrap footer-inner">
-    <p>[Your Name] · <a href="mailto:you@example.edu">you@example.edu</a></p>
-    <p class="footer-note">Built as static HTML, CSS and ES modules. No build step.</p>
+  <div class="wrap wrap--narrow footer-inner">
+    <p>[Your Name]</p>
   </div>
 </footer>
 

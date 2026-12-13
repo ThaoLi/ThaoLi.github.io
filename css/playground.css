@@ -1,273 +1,186 @@
-/* playground.css — interactive figures, charts, and diagram styling */
+/* playground.css — the interactive workspace.
+ *
+ * Two jobs: text classes that every SVG on the page shares (the architecture
+ * figure and the decision-boundary schematic use them too, so they are global),
+ * and the prediction read-out on the right of the workspace.
+ *
+ * Encoding, borrowed from the TensorFlow Playground in spirit only: colour and
+ * intensity carry signed magnitude, width carries the quantity that moves, and
+ * zero draws nothing at all.
+ */
 
-/* ——— shared figure canvas ——— */
-.viz {
-  width: 100%;
-  min-width: 0;
-  position: relative;
+/* ——— shared SVG text ——— */
+.viz-kicker,
+.viz-small,
+.viz-minuscule {
+  font-family: var(--font-ui);
 }
-.viz svg {
+.viz-kicker {
+  font-size: 8.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  fill: var(--ink-4);
+}
+.viz-small {
+  font-size: 10.5px;
+  fill: var(--ink-2);
+}
+.viz-minuscule {
+  font-size: 8.8px;
+  fill: var(--ink-4);
+}
+.viz-mono,
+.viz-token-small {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.viz-mono { font-size: 9.5px; fill: var(--ink-3); }
+.viz-token-small { font-size: 10.5px; font-weight: 600; }
+
+/* ——— panel canvases ——— */
+.viz {
+  margin: 0;
+  min-width: 0;
+}
+.viz-svg {
+  display: block;
   width: 100%;
   height: auto;
-  display: block;
   overflow: visible;
-  font-family: var(--font-ui);
 }
-.viz text {
-  fill: var(--ink-3);
-  font-size: 10px;
-  letter-spacing: 0.02em;
-}
-.viz .t-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.viz .t-strong { fill: var(--ink); font-weight: 500; }
-.viz .t-faint { fill: var(--ink-4); }
-.viz .rule { stroke: var(--rule); stroke-width: 1; shape-rendering: crispEdges; }
-.viz .rule-strong { stroke: var(--rule-strong); stroke-width: 1; shape-rendering: crispEdges; }
-.viz .lead { fill: none; stroke: var(--rule-strong); stroke-width: 1; }
+.viz--task svg { max-height: 230px; }
+.viz--initial svg { max-height: 200px; }
+.viz--network svg { max-height: 470px; }
+.viz--output svg { max-height: 260px; }
+.viz--trajectory { margin-top: 0.4rem; }
+.viz--trajectory svg { max-height: 250px; }
+.viz--schematic { max-width: 100%; }
 
-/* ——— Fig 1: architecture comparison ——— */
-.viz--architecture { margin-top: 0.4rem; }
-.viz--architecture svg { max-height: 460px; }
-.viz--architecture .stack-label {
-  fill: var(--ink-4);
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.viz--architecture .layer {
-  fill: var(--surface);
-  stroke: var(--rule-strong);
-  stroke-width: 1;
-}
-.viz--architecture .layer--shared {
-  fill: var(--blue-soft);
-  stroke: var(--blue-mid);
-}
-.viz--architecture .loop-path {
-  fill: none;
-  stroke: var(--amber-mid);
-  stroke-width: 1.4;
-}
-.viz--architecture .loop-arrow { fill: var(--amber-mid); }
-.viz--architecture .step-tag {
-  fill: var(--ink-4);
-  font-size: 8.5px;
-  font-family: var(--font-mono);
-}
-.viz--architecture .shared-brace {
-  fill: none;
-  stroke: var(--amber-mid);
-  stroke-width: 1;
-  stroke-dasharray: 2 3;
-}
-.viz--architecture .brace-label {
-  fill: var(--amber);
-  font-size: 9px;
-  letter-spacing: 0.03em;
-}
-.viz--architecture .io {
-  fill: var(--bg-paper);
-  stroke: var(--rule-strong);
-  stroke-width: 1;
-}
-.viz--architecture .io-label { fill: var(--ink-3); font-size: 9px; font-family: var(--font-mono); }
+/* the architecture comparison inside the opening section */
+.viz--architecture { margin: 0; }
 
-/* ——— Fig: shared network (panel B) ——— */
-.viz--network svg { max-height: 340px; }
-.viz--network .node {
-  fill: var(--surface);
-  stroke: var(--rule-strong);
-  stroke-width: 1;
-}
-.viz--network .node--hidden { fill: var(--blue-soft); stroke: var(--blue-mid); }
-.viz--network .block {
-  fill: rgba(51, 98, 143, 0.055);
-  stroke: var(--blue-mid);
-  stroke-width: 1;
-}
-.viz--network .block-shell {
-  fill: none;
-  stroke: var(--blue);
-  stroke-width: 1.2;
-  stroke-dasharray: 3 3;
-}
-.viz--network .edge {
-  stroke: var(--rule-strong);
-  stroke-width: 1;
-  fill: none;
-}
-.viz--network .edge--active { stroke: var(--blue-mid); }
-.viz--network .loopback {
-  fill: none;
-  stroke: var(--amber-mid);
-  stroke-width: 1.5;
-}
-.viz--network .loopback-arrow { fill: var(--amber-mid); }
-.viz--network .tag { fill: var(--ink-4); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; }
-.viz--network .tag--amber { fill: var(--amber); }
-.viz--network .step-pip { fill: var(--surface); stroke: var(--rule-strong); stroke-width: 1; }
-.viz--network .step-pip--done { fill: var(--blue-soft); stroke: var(--blue-mid); }
-.viz--network .step-pip--current { fill: var(--amber-mid); stroke: var(--amber); }
-.viz--network .step-pip--future { fill: var(--surface); stroke: var(--rule); stroke-dasharray: 2 2; }
-.viz--network .pip-label { fill: var(--ink-4); font-size: 8px; font-family: var(--font-mono); }
-.viz--network .pip-label--current { fill: var(--amber); font-weight: 600; }
+/* ——— prediction read-out: DOM, not SVG, because it has to re-wrap ——— */
+.viz--output { margin-top: 1.1rem; }
 
-/* ——— bars (panel D) ——— */
-.viz--bars svg { max-height: 190px; }
-.viz--bars .bar-track { fill: rgba(0, 0, 0, 0.035); }
-.viz--bars .bar-fill { fill: var(--blue-mid); transition: width 220ms var(--ease); }
-.viz--bars .bar-fill--lead { fill: var(--blue); }
-.viz--bars .bar-fill--alt { fill: var(--amber-mid); }
-.viz--bars .bar-label { fill: var(--ink-2); font-family: var(--font-mono); font-size: 10px; }
-.viz--bars .bar-value { fill: var(--ink-3); font-family: var(--font-mono); font-size: 10px; }
-.viz--bars .bar-value--lead { fill: var(--ink); font-weight: 600; }
-.viz--bars .delta-tick { stroke: var(--ink-4); stroke-width: 1; stroke-dasharray: 2 2; }
-.viz--bars .delta-label { fill: var(--ink-4); font-size: 8.5px; }
-
-/* ——— ranking (panel D) ——— */
-.ranking { display: flex; flex-direction: column; gap: 0; }
-.rank-row {
-  display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.34rem 0;
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-}
-.rank-row:last-child { border-bottom: 0; }
-.rank-pos {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--ink-4);
-}
-.rank-token {
-  font-family: var(--font-mono);
-  color: var(--ink-2);
+.out-head {
   display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--rule);
+}
+.out-verdict {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  text-align: right;
+}
+
+.out-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.42rem;
+}
+.out-row {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr) 2.4rem 0.9rem;
   align-items: center;
   gap: 0.45rem;
   min-width: 0;
 }
-.rank-swatch {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-  background: var(--blue-mid);
-}
-.rank-prob {
+.out-token {
   font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--candidate, var(--ink));
 }
-.rank-move {
+.out-bar {
+  position: relative;
+  display: block;
+  height: 9px;
+  background: #f0ede5;
+  min-width: 0;
+}
+.out-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  transition: width 180ms var(--ease);
+}
+/* the ghost marks the share this candidate started with */
+.out-bar-shift {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  opacity: 0.35;
+  pointer-events: none;
+}
+.out-prob {
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  color: var(--ink-4);
-  min-width: 3.4rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
   text-align: right;
-  white-space: nowrap;
 }
-.rank-move--up { color: var(--amber); }
-.rank-move--down { color: var(--ink-4); }
-.rank-move--hold { color: var(--ink-4); }
-.rank-move--new { color: var(--amber); }
-
-/* ——— trajectory (panel D) ——— */
-.viz--trajectory svg { max-height: 200px; }
-.viz--trajectory .axis { stroke: var(--rule-strong); stroke-width: 1; }
-.viz--trajectory .grid { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 1 3; }
-.viz--trajectory .series { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-.viz--trajectory .series--lead { stroke: var(--blue); stroke-width: 2; }
-.viz--trajectory .series--alt { stroke: var(--amber); stroke-width: 2; }
-.viz--trajectory .series--muted { stroke: var(--rule-strong); }
-.viz--trajectory .pt { fill: var(--surface); stroke-width: 1.4; }
-.viz--trajectory .cursor {
-  stroke: var(--ink-4);
-  stroke-width: 1;
-  stroke-dasharray: 2 2;
+.out-rank {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--ink-4);
+  text-align: right;
 }
-.viz--trajectory .end-label { font-family: var(--font-mono); font-size: 8.5px; }
-
-/* ——— strip / heatmap (panel D) ——— */
-.viz--strip svg { max-height: 150px; }
-.viz--strip .cell { stroke: rgba(251, 250, 247, 0.85); stroke-width: 1.5; }
-.viz--strip .cell--cursor { stroke: var(--ink); stroke-width: 1.4; }
-.viz--strip .col-label { fill: var(--ink-4); font-size: 8.5px; font-family: var(--font-mono); }
-.viz--strip .row-label { fill: var(--ink-3); font-size: 9px; font-family: var(--font-mono); }
-
-/* ——— compare (S3) ——— */
-.viz--compare svg { max-height: 260px; }
-.viz--compare .ref-bar { fill: var(--slate-soft); }
-.viz--compare .act-bar { fill: var(--blue-mid); }
-.viz--compare .act-bar--lead { fill: var(--blue); }
-.viz--compare .bar-outline { fill: none; stroke: var(--rule-strong); stroke-width: 1; }
-.viz--compare .token-label { fill: var(--ink-2); font-family: var(--font-mono); font-size: 10px; }
-.viz--compare .val-label { fill: var(--ink-3); font-family: var(--font-mono); font-size: 9px; }
-.viz--compare .legend-swatch--ref { fill: var(--slate-soft); stroke: var(--rule-strong); }
-.viz--compare .legend-swatch--act { fill: var(--blue-mid); }
-.viz--compare .legend-text { fill: var(--ink-3); font-size: 9.5px; }
-.viz--compare .gap-mark { stroke: var(--amber); stroke-width: 1.4; }
-.viz--compare .gap-label { fill: var(--amber); font-size: 8.5px; font-family: var(--font-mono); }
-
-/* ——— notice banner ——— */
-.notice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 0.75rem;
-  margin: 1.3rem 0 0;
-  padding: 0.7rem 0.9rem;
-  background: rgba(168, 115, 40, 0.06);
-  border-left: 2px solid var(--amber-mid);
+.out-flag {
+  grid-column: 2 / -1;
   font-family: var(--font-ui);
-  font-size: 0.78rem;
-  line-height: 1.55;
-  color: var(--ink-3);
-  max-width: 78ch;
-}
-.notice-tag {
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
+  font-size: 0.62rem;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--amber);
-  white-space: nowrap;
+  margin-top: -0.28rem;
+  min-height: 0.9em;
 }
 
-/* ——— output blocks (panel D) ——— */
-.output-block + .output-block {
-  margin-top: 1.15rem;
-  padding-top: 1.05rem;
-  border-top: 1px solid var(--rule);
-}
-.output-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.6rem;
-}
-.output-title {
-  font-family: var(--font-ui);
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+.out-note {
+  margin: 0.85rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
   color: var(--ink-2);
-  margin: 0;
+  min-height: 2.6em;
 }
-.output-meta {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+.out-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
   color: var(--ink-4);
-  white-space: nowrap;
+}
+.out-legend-key {
+  display: inline-block;
+  width: 14px;
+  height: 7px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  opacity: 0.35;
 }
 
-/* ——— tiny screens ——— */
+/* ——— small screens ——— */
+@media (max-width: 860px) {
+  .viz--network svg { max-height: none; }
+  .out-row { grid-template-columns: 1rem minmax(0, 1fr) 2.2rem 0.8rem; }
+}
+
 @media (max-width: 520px) {
-  .rank-row { font-size: 0.74rem; gap: 0.45rem; }
-  .rank-move { min-width: 0; }
-  .panel { padding: 0.95rem 0.9rem 1.1rem; }
-  .notice { font-size: 0.74rem; }
-  .viz--network svg { max-height: 300px; }
+  .viz-kicker { font-size: 9px; }
+  .viz-minuscule { font-size: 9.2px; }
+  .viz-mono { font-size: 10px; }
+  .viz--trajectory svg { max-height: 210px; }
 }

@@ -1,351 +1,435 @@
-/* demo-engine.js — deterministic demonstration backend for the looped-model playground.
+/* demo-engine.js — task-conditioned recurrent computation.
  *
  * WHAT THIS IS
- * A hand-specified recurrence over four candidate tokens. It is not a trained
- * language model and it does not implement a Transformer. It exists so the
- * interaction and the visualisations can be validated before any real model is
- * attached to them. Every number shown in the interface comes from here.
+ * A hand-designed, fully deterministic recurrent block. It is not a trained
+ * language model and it is not a simulation of one. It exists so that every
+ * number the playground shows can be traced back to one line of arithmetic.
+ *
+ * THE TASK
+ * Four candidate tokens A, B, C, D. The input is a chain of relations
+ *
+ *     A → B → C → D
+ *
+ * Starting from the first token, follow `steps` relations. Which token comes
+ * next? The answer is the token reached after that many hops.
  *
  * THE RECURRENCE
- *   z_0      = the readout state before any loop
- *   z_{l+1}  = M z_l
- *   p_l      = softmax(z_l / T_readout)
- * M is a small linear map. Three presets use different M so that the same kilo
- * of extra computation produces three qualitatively different outcomes:
+ *   h_0      initial state
+ *   Δ_t      = F_θ(h_t, c) − h_t        displacement proposed by the block
+ *   h_{t+1}  = h_t + η_t · Δ_t          task-conditioned recurrence
  *
- *   refine      M scales coordinates unevenly, all diagonal -> the distribution
- *               only sharpens. The leading candidate never changes.
- *   revise      M additionally rotates a two-dimensional subspace -> one rival
- *               rises past another and then collapses. Leading candidate holds.
- *   reconsider  M rotates the leading candidate against a rival -> the leading
- *               candidate actually changes.
+ * F_θ is shared: the same weights, the same equations, at every loop, and it is
+ * recomputed from the *current* state each time. η_t is the update multiplier
+ * for loop t (0 freezes the state, 1 reproduces the plain recurrence).
  *
- * Those are the three behaviours the interface has to be able to show. They are
- * chosen, not discovered; see models/README.md for what replaces this file.
+ * STATE (6 components)
+ *   h[0..3]  candidate scores, one per token. These are read out directly as
+ *            logits, so the state *is* the prediction, pre-softmax.
+ *   h[4]     relation budget u ≥ 0 — how many input relations the block still
+ *            expects to spend. Seeded with the task depth, drawn down as the
+ *            block propagates. It is what makes the task register at all: with
+ *            no budget left, no mass moves along the edges.
+ *   h[5]     consolidation c ∈ [−3, 3] — accumulates progress through that
+ *            budget and raises the contrast gain, so a forming preference
+ *            sharpens once the relations have been spent.
  *
- * BACKEND INTERFACE (V0.2+)
- * Anything that implements
+ * Only h[0..3] are ever read out as predictions. h[4] and h[5] are read by the
+ * block, and shown in the network panel because they are computed.
  *
- *   compute({ preset, params }) -> Promise<Run> | Run
- *
- * can replace this engine without touching the visualisation layer. See
- * installBackend() / resolveBackend() at the bottom of this file.
+ * The block contains no reference to the correct answer. It can overshoot,
+ * stall, or lock onto a wrong candidate; those outcomes are reported as they
+ * occur, and nothing in the rendering layer promises otherwise.
  */
+
+/* ——— vocabulary and task ——————————————————————————————————— */
 
 export const CANDIDATES = [
-  { id: "A", label: "A" },
-  { id: "B", label: "B" },
-  { id: "C", label: "C" },
-  { id: "D", label: "D" }
+  { id: "A", index: 0 },
+  { id: "B", index: 1 },
+  { id: "C", index: 2 },
+  { id: "D", index: 3 }
 ];
 
-/* ——— presets ————————————————————————————————————————————————
- * z0 and the diagonal gains are in logit units. `theta` is the rotation angle
- * in radians per loop; `pair` names the two indices that rotate against each
- * other. Numbers are fixed, not fitted to anything real.
- */
-export const PRESETS = {
-  refine: {
-    id: "refine",
-    name: "Committed",
-    z0: [1.95, 1.42, 1.05, 0.58],
-    gains: [1.205, 1.2, 1.195, 1.19],
-    theta: 0,
-    pair: null,
-    blurb:
-      "The initial state already separates the candidates. Loops amplify that separation and nothing else."
-  },
-  revise: {
-    id: "revise",
-    name: "Open",
-    z0: [1.95, 1.45, 1.0, 0.58],
-    gains: [1.14, 1.02, 1.02, 1.16],
-    theta: (10 * Math.PI) / 180,
-    pair: [1, 2],
-    blurb:
-      "Two rivals trade places mid-way and one is revoked. The leader never moves."
-  },
-  reconsider: {
-    id: "reconsider",
-    name: "Revisable",
-    z0: [2.1, 1.3, 1.05, 0.52],
-    gains: [1.04, 1.1, 1.04, 1.08],
-    theta: (9 * Math.PI) / 180,
-    pair: [0, 2],
-    blurb: "The initial leader is rotated into a rival and loses. Rank order reverses."
-  }
-};
+export const CHAIN = ["A", "B", "C", "D"];
 
-export const DEFAULT_PARAMS = {
-  preset: "revise",
-  complexity: 0.5,
-  context: 0.6,
-  distractor: 0.15,
-  loops: 4,
-  initial: "settled",
-  readout: 1
-};
+const EDGES = [
+  [0, 1],
+  [1, 2],
+  [2, 3]
+];
 
 export const LIMITS = {
-  loops: { min: 1, max: 6 },
-  readout: { min: 0.5, max: 2 },
-  temperature: { min: 0.5, max: 2 }
+  steps: { min: 1, max: 3, step: 1 },
+  loops: { min: 1, max: 6, step: 1 },
+  eta: { min: 0, max: 2, step: 0.05 },
+  /* 0.30 is the smallest value at which the leading candidate still leads: with
+   * four candidates a leading probability below 0.25 cannot exist, and near it
+   * the ordering becomes noise. */
+  confidence: { min: 0.3, max: 0.9, step: 0.01 }
 };
 
-const INIT_FACTOR = { unsettled: 0.62, settled: 1, committed: 1.42 };
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+export const DEFAULTS = {
+  steps: 2,
+  confidence: 0.45,
+  loops: 4,
+  etas: [1, 1, 1, 1, 1, 1]
+};
 
-/* ——— math primitives (exported: the UI needs two of them too) ——— */
+/* Row-stochastic transition implied by the input relations: from a token, mass
+ * moves to its successor. The final token has no outgoing relation, so its
+ * mass stays where it is. */
+export const ADJACENCY = (() => {
+  const adj = [];
+  for (let i = 0; i < CANDIDATES.length; i += 1) {
+    const row = new Array(CANDIDATES.length).fill(0);
+    const out = EDGES.filter((edge) => edge[0] === i);
+    if (out.length) {
+      out.forEach((edge) => {
+        row[edge[1]] += 1 / out.length;
+      });
+    } else {
+      row[i] = 1;
+    }
+    adj.push(row);
+  }
+  return adj;
+})();
 
-export function softmax(z, temperature = 1) {
-  const t = temperature > 0 ? temperature : 1e-6;
-  let max = -Infinity;
-  for (const v of z) if (v / t > max) max = v / t;
-  const ex = z.map((v) => Math.exp(v / t - max));
+/* The block's fixed weights — identical at every loop, and the numbers the
+ * network panel draws its connection widths from. */
+export const WEIGHTS = {
+  transfer: 0.85, // largest share of a candidate's score one relation may move
+  relBias: 3.2, // relation gate offset: how freely mass moves when dispersion is nominal
+  relSlope: 5.0, // how strongly dispersion opens the relation gate
+  relMid: 0.75, // normalised entropy at which the gate sits at its midpoint
+  gainBase: 0.6, // contrast gain with no consolidation
+  gainBoost: 0.3, // extra contrast gain at full consolidation
+  gainMix: 0.6, // how far the block moves toward the renormalised profile
+  ampRate: 0.5, // consolidation per loop, per unit of progress through the task
+  stateCap: 12
+};
+
+const DIM = CANDIDATES.length + 2;
+const LN4 = Math.log(CANDIDATES.length);
+
+/* ——— small numeric helpers ————————————————————————————————— */
+
+export function softmax(logits) {
+  const max = Math.max.apply(null, logits);
+  const exps = logits.map((v) => Math.exp(v - max));
+  const total = exps.reduce((a, b) => a + b, 0);
+  return exps.map((v) => v / total);
+}
+
+export function logSoftmax(logits) {
+  const max = Math.max.apply(null, logits);
+  const logTotal =
+    Math.log(logits.map((v) => Math.exp(v - max)).reduce((a, b) => a + b, 0)) + max;
+  return logits.map((v) => v - logTotal);
+}
+
+/* Shannon entropy in nats. */
+export function entropyOf(probabilities) {
+  return probabilities.reduce((sum, p) => (p > 0 ? sum - p * Math.log(p) : sum), 0);
+}
+
+/* …normalised by its maximum, i.e. by the uniform distribution over K tokens. */
+export function normalisedEntropy(probabilities) {
+  return entropyOf(probabilities) / LN4;
+}
+
+export function totalVariation(a, b) {
   let sum = 0;
-  for (const v of ex) sum += v;
-  return ex.map((v) => v / sum);
+  for (let i = 0; i < a.length; i += 1) sum += Math.abs(a[i] - b[i]);
+  return sum / 2;
 }
 
-export function totalVariation(p, q) {
-  let s = 0;
-  for (let i = 0; i < p.length; i += 1) s += Math.abs(p[i] - q[i]);
-  return s / 2;
-}
-
-export function klDivergence(p, q) {
-  let s = 0;
-  for (let i = 0; i < p.length; i += 1) {
-    if (p[i] > 0 && q[i] > 0) s += p[i] * Math.log(p[i] / q[i]);
+export function klDivergence(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] > 0) sum += a[i] * Math.log(a[i] / Math.max(b[i], 1e-12));
   }
-  return s;
+  return sum;
 }
 
-/* Best temperature: the single T under which the reference distribution
- * squeezes closest to the target. Rank order is preserved for every T > 0, so
- * the residual after fitting is the part temperature cannot reach.
- */
-export function bestTemperature(referenceLogits, target, { lo = 0.05, hi = 40, steps = 220 } = {}) {
-  let best = { temperature: 1, kl: Infinity, tv: 1, probs: null };
-  const evalAt = (T) => {
-    const probs = softmax(referenceLogits, T);
-    const kl = klDivergence(target, probs);
-    return { temperature: T, kl, tv: totalVariation(target, probs), probs };
+const sigmoid = (x) => 1 / (1 + Math.exp(-x));
+const clamp = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);
+
+export function rankingOf(probabilities) {
+  return probabilities
+    .map((p, i) => ({ index: i, probability: p }))
+    .sort((a, b) => b.probability - a.probability || a.index - b.index)
+    .map((entry) => entry.index);
+}
+
+/* ——— task definition ——————————————————————————————————————— */
+
+export function solveTask(steps) {
+  const k = clamp(Math.round(steps), LIMITS.steps.min, LIMITS.steps.max);
+  const startIndex = 0;
+  const path = [startIndex];
+  for (let i = 0; i < k; i += 1) path.push(ADJACENCY[path[path.length - 1]].indexOf(1));
+  const targetIndex = path[path.length - 1];
+  return {
+    steps: k,
+    startIndex,
+    startId: CANDIDATES[startIndex].id,
+    targetIndex,
+    targetId: CANDIDATES[targetIndex].id,
+    path: path.map((i) => CANDIDATES[i].id),
+    prompt: `${CANDIDATES[startIndex].id} → ${path
+      .slice(1)
+      .map((i) => CANDIDATES[i].id)
+      .join(" → ")}`
   };
-
-  let prevT = lo;
-  let prev = evalAt(lo);
-  if (prev.kl < best.kl) best = prev;
-
-  for (let i = 1; i <= steps; i += 1) {
-    /* log spacing: temperature fits care about the small-T region */
-    const T = lo * Math.pow(hi / lo, i / steps);
-    const cur = evalAt(T);
-    if (cur.kl < best.kl) best = cur;
-    if (prev.kl < cur.kl) {
-      /* bisect between prevT and T for a smoother readout value */
-      let a = prevT;
-      let b = T;
-      let fa = prev.kl;
-      for (let k = 0; k < 24; k += 1) {
-        const m = (a + b) / 2;
-        const fm = evalAt(m);
-        if (fm.kl < best.kl) best = fm;
-        if (fm.kl < fa) {
-          b = m;
-        } else {
-          a = m;
-          fa = fm.kl;
-        }
-      }
-    }
-    prevT = T;
-    prev = cur;
-  }
-  return best;
 }
 
-/* ——— parameter mapping ——————————————————————————————————————
- * Each control has to move the distribution in a way that can be explained in
- * one sentence, and all of them have to leave the recurrence well behaved
- * (no blow-up, no NaN) across their full range. Defaults are chosen so every
- * factor below evaluates to exactly 1, which keeps the preset numbers above
- * reproducible.
+/* Initial scores, calibrated so that the leading candidate carries exactly the
+ * requested probability and the remaining candidates stay equal to each other.
+ *
+ *   z_j = log(p / (1 − p)) + logsumexp(z_other)
+ *
+ * This changes the state the recurrence actually starts from — it is not a
+ * rescaling of the displayed output — and the other candidates keep their
+ * relative preferences (all equal, here).
  */
-function buildSystem(params) {
-  const preset = PRESETS[params.preset] || PRESETS.revise;
-  const complexity = clamp(params.complexity, 0, 1);
-  const context = clamp(params.context, 0, 1);
-  const distractor = clamp(params.distractor, 0, 1);
-  const init = INIT_FACTOR[params.initial] != null ? INIT_FACTOR[params.initial] : 1;
+export function initialScores(confidence, leaderIndex = 0) {
+  const p = clamp(confidence, LIMITS.confidence.min, LIMITS.confidence.max);
+  const rest = new Array(CANDIDATES.length).fill(0);
+  const others = rest.filter((_, i) => i !== leaderIndex);
+  const logSumExpOthers = Math.log(others.reduce((sum, v) => sum + Math.exp(v), 0));
+  const leader = Math.log(p / (1 - p)) + logSumExpOthers;
+  const scores = rest.slice();
+  scores[leaderIndex] = leader;
+  return scores;
+}
 
-  /* How far apart the initial candidates already are.
-   * Harder task -> closer candidates; more context -> more separated;
-   * a committed initial state -> much more separated. */
-  const contrast = clamp(
-    (1 + 0.4 * (0.5 - complexity) + 0.3 * (context - 0.6)) * init,
-    0.3,
-    2.2
+/* The state the recurrence starts from. The relation budget is seeded with the
+ * task depth, so a deeper task begins with more relations left to spend; the
+ * consolidation level starts neutral. */
+export function initialState(confidence, steps) {
+  const scores = initialScores(confidence, 0);
+  const depth = clamp(Math.round(steps || 1), LIMITS.steps.min, LIMITS.steps.max);
+  return scores.slice(0, DIM).concat([depth, 0]);
+}
+
+/* ——— the shared block ——————————————————————————————————————— */
+
+/* F_θ(h, c) — the same function, called once per loop with the current state.
+ * It reads that state only: it cannot look up the answer, and it is not told
+ * how many loops have already run. `depth` enters solely through the budget
+ * stored in h[4] and is used only to express progress as a fraction. */
+export function blockInto(h, depth) {
+  const w = WEIGHTS;
+  const scores = h.slice(0, CANDIDATES.length);
+  const budget = Math.max(0, h[4]);
+  const consolidation = clamp(h[5], -3, 3);
+  const taskDepth = Math.max(1, depth == null ? 1 : depth);
+
+  const probabilities = softmax(scores);
+  const dispersion = normalisedEntropy(probabilities);
+
+  /* (1) the relation gate: open while the current distribution is dispersed,
+   *     and only as long as there is budget left to spend. */
+  const gateOpen = clamp(sigmoid(w.relBias + w.relSlope * (dispersion - w.relMid)), 0, 1);
+  const relationGate = clamp(w.transfer * gateOpen * Math.min(1, budget), 0, 1);
+
+  /* (2) propagate mass along the input relations. What arrives at candidate j is
+   *     Σ_i ADJ[i][j] · z_i — the incoming edges, not the outgoing ones. */
+  const propagated = scores.map((v, j) => {
+    let incoming = 0;
+    for (let i = 0; i < CANDIDATES.length; i += 1) incoming += ADJACENCY[i][j] * scores[i];
+    return v + relationGate * (incoming - v);
+  });
+
+  /* (3) contrast, renormalised so that the shape of the profile changes rather
+   *     than only its overall scale. */
+  const mean = propagated.reduce((a, b) => a + b, 0) / propagated.length;
+  const deviations = propagated.map((v) => v - mean);
+  const rms =
+    Math.sqrt(deviations.reduce((sum, d) => sum + d * d, 0) / deviations.length) + 1e-9;
+  const gain = w.gainBase + w.gainBoost * sigmoid(consolidation);
+  const shaped = propagated.map(
+    (v, j) => (1 - w.gainMix) * v + w.gainMix * (mean + (gain * deviations[j]) / rms)
   );
-  const mean = preset.z0.reduce((a, b) => a + b, 0) / preset.z0.length;
-  const z0 = preset.z0.map((v) => mean + (v - mean) * contrast);
 
-  /* Distractor feeds one consistent rival, so its effect is visible rather
-   * than a generic blur. Measured against the 0.15 baseline, so the default
-   * control position leaves the preset untouched. */
-  z0[1] += 0.85 * (distractor - 0.15);
-
-  /* Complexity also damps how far one loop moves the state: a harder task
-   * takes more loops to decide anything. */
-  const gainScale = 1 - 0.5 * (complexity - 0.5);
-  const gains = preset.gains.map((g) => 1 + (g - 1) * gainScale);
-
-  /* Context information damps the off-diagonal (revising) part of the map;
-   * a distractor amplifies it. */
-  const theta =
-    preset.theta *
-    clamp(1 - 0.55 * (context - 0.6), 0.3, 1.6) *
-    clamp(1 + 0.5 * (distractor - 0.15), 0.7, 1.6);
-
-  const n = z0.length;
-  const M = Array.from({ length: n }, () => new Array(n).fill(0));
-
-  if (preset.pair && Math.abs(theta) > 1e-6) {
-    const [i, j] = preset.pair;
-    const scale = Math.sqrt(gains[i] * gains[j]);
-    const cos = Math.cos(theta);
-    const sin = Math.sin(theta);
-    M[i][i] = scale * cos;
-    M[i][j] = -scale * sin;
-    M[j][i] = scale * sin;
-    M[j][j] = scale * cos;
-    for (let k = 0; k < n; k += 1) {
-      if (k !== i && k !== j) M[k][k] = gains[k];
-    }
-  } else {
-    for (let k = 0; k < n; k += 1) M[k][k] = gains[k];
-  }
-
-  return { z0, M, loops: clamp(Math.round(params.loops), LIMITS.loops.min, LIMITS.loops.max) };
-}
-
-function step(M, z) {
-  const out = new Array(z.length);
-  for (let i = 0; i < M.length; i += 1) {
-    let s = 0;
-    for (let j = 0; j < z.length; j += 1) s += M[i][j] * z[j];
-    out[i] = s;
-  }
-  return out;
-}
-
-/* Principal coordinates of the state trajectory, for anything that wants to
- * draw the state rather than the probabilities. Fixed basis so the picture does
- * not jump as parameters move. */
-function project(z) {
-  const [a, b, c, d] = z;
-  return { x: a - c, y: b - d };
-}
-
-/* ——— the run —————————————————————————————————————————————————
- * Returns everything the visualisation layer is allowed to know:
- *   candidates   ids and labels
- *   logits[l]    readout state at loop l, l = 0..loops (0 = before any loop)
- *   probabilities[l]  softmax(logits[l] / readout temperature)
- *   hidden[l]    projected state, for a state-space view
- *   final        index, id, probability
- *   source       "synthetic" until a real backend is installed
- */
-export function runDemo(params) {
-  const p = { ...DEFAULT_PARAMS, ...params };
-  const { z0, M, loops } = buildSystem(p);
-  const readout = clamp(p.readout, LIMITS.readout.min, LIMITS.readout.max);
-
-  const logits = [z0.slice()];
-  const hidden = [project(z0)];
-  let z = z0.slice();
-  for (let l = 0; l < loops; l += 1) {
-    z = step(M, z);
-    logits.push(z.slice());
-    hidden.push(project(z));
-  }
-
-  const probabilities = logits.map((row) => softmax(row, readout));
-  const finalRow = probabilities[probabilities.length - 1];
-  let top = 0;
-  for (let i = 1; i < finalRow.length; i += 1) if (finalRow[i] > finalRow[top]) top = i;
+  /* (4) the gates update from what the block has just done. */
+  const nextBudget = Math.max(0, budget - relationGate);
+  const progress = clamp(1 - nextBudget / taskDepth, 0, 1);
+  const nextConsolidation = clamp(consolidation + w.ampRate * (progress - 0.5), -3, 3);
 
   return {
-    source: "synthetic",
-    preset: p.preset,
-    loops,
-    params: { ...p, readout },
-    candidates: CANDIDATES.map((c, i) => ({ ...c, index: i })),
-    logits,
-    probabilities,
-    hidden,
-    final: { index: top, id: CANDIDATES[top].id, probability: finalRow[top] }
+    next: shaped
+      .map((v) => clamp(v, -w.stateCap, w.stateCap))
+      .concat([nextBudget, nextConsolidation]),
+    internals: {
+      dispersion,
+      gateOpen,
+      relationGate,
+      propagated,
+      mean,
+      rms,
+      gain,
+      shaped,
+      budget,
+      nextBudget,
+      progress,
+      consolidation,
+      nextConsolidation
+    }
   };
 }
 
-/* ——— pluggable backend ————————————————————————————————————————
- * A trained Mini LoopLM can be registered at runtime:
- *
- *   import { installBackend } from "./demo-engine.js";
- *   installBackend(async ({ params }) => ({
- *     source: "model",
- *     loops: params.loops,
- *     candidates: [...],
- *     logits: [[...], ...],
- *     probabilities: [[...], ...],
- *     hidden: [[{x, y}], ...],
- *     final: { index, id, probability }
- *   }));
- *
- * The shape above is the contract. Nothing in visualizations.js or
- * playground.js needs to change — only the notice text, which is chosen from
- * `source`. models/README.md describes the same contract for a served model.
+/* F_θ alone, for callers that only want the next state. */
+export function block(h, depth) {
+  return blockInto(h, depth).next;
+}
+
+/* ——— one full run ————————————————————————————————————————— */
+
+function snapshot(h, depth) {
+  const logits = h.slice(0, CANDIDATES.length);
+  const probabilities = softmax(logits);
+  const ranking = rankingOf(probabilities);
+  const probe = blockInto(h, depth);
+  return {
+    hidden: h.slice(),
+    logits,
+    probabilities,
+    ranking,
+    leader: ranking[0],
+    maxProbability: probabilities[ranking[0]],
+    entropy: normalisedEntropy(probabilities),
+    budget: Math.max(0, h[4]),
+    remainingRelations: Math.max(0, h[4]),
+    progress: probe.internals.progress,
+    gates: {
+      relation: probe.internals.relationGate,
+      consolidation: sigmoid(clamp(h[5], -3, 3))
+    }
+  };
+}
+
+export function computeRun(params = {}) {
+  const steps = clamp(
+    Math.round(params.steps == null ? DEFAULTS.steps : params.steps),
+    LIMITS.steps.min,
+    LIMITS.steps.max
+  );
+  const confidence = clamp(
+    params.confidence == null ? DEFAULTS.confidence : params.confidence,
+    LIMITS.confidence.min,
+    LIMITS.confidence.max
+  );
+  const loops = clamp(
+    Math.round(params.loops == null ? DEFAULTS.loops : params.loops),
+    LIMITS.loops.min,
+    LIMITS.loops.max
+  );
+
+  const supplied = Array.isArray(params.etas) ? params.etas : [];
+  const etas = [];
+  for (let t = 0; t < loops; t += 1) {
+    const raw = supplied[t] == null ? (params.eta == null ? 1 : params.eta) : supplied[t];
+    etas.push(clamp(Number(raw) || 0, LIMITS.eta.min, LIMITS.eta.max));
+  }
+
+  const task = solveTask(steps);
+  let h = initialState(confidence, steps);
+  const initial = snapshot(h, steps);
+  const trace = [];
+
+  for (let t = 0; t < loops; t += 1) {
+    const eta = etas[t];
+    const probe = blockInto(h, steps);
+    const proposed = probe.next;
+    const delta = proposed.map((v, i) => v - h[i]);
+    const applied = delta.map((v) => eta * v);
+    /* η = 0 leaves the state exactly where it is; anything else moves toward
+     * the block's proposal, recomputed from the state this loop began with. */
+    h = h.map((v, i) => (eta === 0 ? v : v + applied[i]));
+
+    const state = snapshot(h, steps);
+    const previousLeader = t === 0 ? initial.leader : trace[t - 1].leader;
+    trace.push({
+      loop: t + 1,
+      eta,
+      proposed,
+      delta,
+      applied,
+      hidden: state.hidden,
+      logits: state.logits,
+      probabilities: state.probabilities,
+      ranking: state.ranking,
+      leader: state.leader,
+      maxProbability: state.maxProbability,
+      entropy: state.entropy,
+      budget: state.budget,
+      remainingRelations: state.remainingRelations,
+      progress: state.progress,
+      gates: state.gates,
+      internals: probe.internals,
+      changedLeader: state.leader !== previousLeader,
+      displacement: Math.sqrt(applied.reduce((s, v) => s + v * v, 0))
+    });
+  }
+
+  const last = trace[trace.length - 1];
+  const final = {
+    index: last.leader,
+    id: CANDIDATES[last.leader].id,
+    probability: last.maxProbability,
+    ranking: last.ranking,
+    correct: last.leader === task.targetIndex
+  };
+
+  return {
+    source: "hand-designed recurrent block",
+    task,
+    params: { steps, confidence, loops, eta: etas[0], etas },
+    candidates: CANDIDATES.map((c) => ({ ...c })),
+    weights: { ...WEIGHTS, adjacency: ADJACENCY.map((row) => row.slice()) },
+    initial,
+    loops: trace,
+    final,
+    initialToFinal: {
+      convergence: 1 - totalVariation(initial.probabilities, last.probabilities),
+      revised: initial.leader !== last.leader
+    }
+  };
+}
+
+/* ——— backend substitution ————————————————————————————————————
+ * A trained looped model can be dropped in later; everything downstream reads
+ * this same trace shape. If the external backend throws or returns something
+ * else, the hand-designed block is used and the substitution is reported.
  */
-let installed = null;
+
+let backend = null;
 
 export function installBackend(fn) {
-  installed = typeof fn === "function" ? fn : null;
-  return installed != null;
+  backend = typeof fn === "function" ? fn : null;
 }
 
 export function resolveBackend() {
-  if (installed) return installed;
-  const global = typeof window !== "undefined" ? window.LOOPLM_BACKEND : null;
-  if (typeof global === "function") return global;
+  if (backend) return backend;
+  if (typeof window !== "undefined" && typeof window.LOOPLM_BACKEND === "function") {
+    return window.LOOPLM_BACKEND;
+  }
   return null;
 }
 
-export async function computeRun(params) {
-  const p = { ...DEFAULT_PARAMS, ...params };
-  const backend = resolveBackend();
-  if (backend) {
-    try {
-      const res = await backend({ params: { ...p } });
-      if (res && Array.isArray(res.logits) && res.logits.length > 0) {
-        return {
-          source: res.source || "model",
-          preset: p.preset,
-          loops: res.loops != null ? res.loops : p.loops,
-          params: { ...p },
-          candidates: (res.candidates || CANDIDATES).map((c, i) => ({ ...c, index: i })),
-          logits: res.logits,
-          probabilities: res.probabilities,
-          hidden: res.hidden || [],
-          final: res.final
-        };
-      }
-    } catch (err) {
-      /* A failing backend must not take the page down. Fall back, and say so
-       * in the console rather than pretending the numbers are real. */
-      if (typeof console !== "undefined") {
-        console.warn("[loop-lm] backend failed, using synthetic demo backend", err);
-      }
+export function compute(params) {
+  const external = resolveBackend();
+  if (!external) return computeRun(params);
+  try {
+    const result = external(params);
+    if (result && Array.isArray(result.loops) && result.initial) return result;
+    throw new Error("backend returned an unexpected trace");
+  } catch (error) {
+    if (typeof console !== "undefined") {
+      console.warn("External backend failed; falling back to the hand-designed block.", error);
     }
+    return computeRun(params);
   }
-  return runDemo(p);
 }

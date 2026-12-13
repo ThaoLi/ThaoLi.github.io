@@ -197,13 +197,6 @@ em { font-style: italic; }
   margin-top: 1.4rem;
 }
 
-/* ——— editable placeholder text ——— */
-.editable {
-  color: var(--ink-3);
-  border-bottom: 1px dotted var(--rule-strong);
-  font-style: normal;
-}
-
 /* ——— chips ——— */
 .chip {
   display: inline-block;
