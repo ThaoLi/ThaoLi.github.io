@@ -40,3 +40,11 @@ Network lines encode actual signed contributions to `f` before multiplication by
 ## Editing identity and agenda
 
 Edit `data/content.js`; empty identity fields remain hidden. `ThaoLi` is the verified GitHub handle only. HTML contains a static snapshot of the current identity and agenda for readers with JavaScript disabled. When updating this configuration, update that snapshot as well. No CV link is exposed without a verified asset.
+
+## V0.3.1 rendering refinement (numerical model unchanged)
+
+Dynamic readout paths encode `W_out[i,j] * hidden[8+j]` from the currently inspected applied state. Faint dotted background paths encode fixed weights only. Four separate final paths encode each actual softmax probability with width `8 * probability` and opacity `0.15 + 0.85 * probability`; ties have identical emphasis. The correct target never affects the encoding.
+
+Contributions below absolute magnitude 0.015 are hidden to reduce clutter. Their exact values remain in the cached engine trace, and candidate tooltips list all four readout contributions. Internal paths use width `3.8 * |value| / (1 + |value|)` and magnitude-dependent opacity. Tiles retain the same signed activation scale.
+
+Input events are coalesced to the latest state once per animation frame. One scheduler also advances the continuous dashed-stroke phase without resetting it on updates. Motion settles within 700 ms of the last input (450 ms minimum after release), with no travelling particles. It stops offscreen and in reduced-motion mode. Replay changes motion only, never the inspected numerical state. Hover/focus reads the cached trace. A fixed live legend replaces endpoint labels to avoid collisions, including tied curves.

@@ -139,97 +139,39 @@
 
 <!-- Interactive lab -->
 <section class="section section--paper" id="playground" aria-labelledby="pg-title">
-  <div class="wrap">
-    <p class="label">Interactive Lab</p>
-    <h2 id="pg-title" class="display display--tight">Following relations one loop at a time</h2>
-    <p class="playground-disclosure">Hand-designed illustrative recurrence · Not trained language model output.</p>
-
-    <noscript><p>The interactive lab requires JavaScript. The research narrative and agenda remain available below.</p></noscript>
-    <div class="workspace" id="playground-workspace">
-
-      <!-- INPUT -->
-      <section class="ws ws--input" aria-labelledby="ws-input">
-        <h3 class="ws-title" id="ws-input">Input</h3>
-        <div class="task-controls"><label for="pg-start">Starting token</label><select id="pg-start"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select><label for="pg-relations">Relationships</label><select id="pg-relations"><option value="0">A → B → C → D → A</option><option value="1">A → C → D → B → A</option><option value="2">A → D → B → C → A</option></select></div>
-        <div class="viz viz--task" id="pg-task"></div>
-
-        <div class="control control--steps">
-          <span class="control-label" id="lbl-steps">Required reasoning steps</span>
-          <div class="segmented segmented--sm" role="group" aria-labelledby="lbl-steps">
-            <button type="button" data-steps="1" aria-pressed="false">1</button>
-            <button type="button" data-steps="2" aria-pressed="true">2</button>
-            <button type="button" data-steps="3" aria-pressed="false">3</button>
-          </div>
-          <p class="control-help">How many relationships must be followed to solve the task?</p>
-          
-        </div>
-
-        <h3 class="ws-title ws-title--sub">Starting state</h3>
-        <div class="task-controls"><label for="pg-initial-choice">Initial prediction</label><select id="pg-initial-choice"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
-        <div class="control">
-          <label class="control-label" for="pg-confidence">Initial confidence</label>
-          <input type="range" id="pg-confidence" min="25" max="99" step="1" value="65">
-          <output class="control-value" for="pg-confidence" id="pg-confidence-out">65%</output>
-          <p class="control-help">How strongly does the model favour its starting prediction?</p>
-        </div>
-
-        <details class="advanced" id="pg-initial-details"><summary>Advanced initial distribution</summary><p class="control-help">Adjust relative shares of the other candidates. Shares are normalised; near 25%, they are blended toward equal shares so the selected prediction remains a co-leader. At 25%, all four candidates are equal.</p><label class="alt-control"><span id="pg-alt-label-0"></span><input aria-labelledby="pg-alt-label-0" id="pg-alt-0" type="range" min="0.1" max="5" step="0.1" value="1"></label><label class="alt-control"><span id="pg-alt-label-1"></span><input aria-labelledby="pg-alt-label-1" id="pg-alt-1" type="range" min="0.1" max="5" step="0.1" value="1"></label><label class="alt-control"><span id="pg-alt-label-2"></span><input aria-labelledby="pg-alt-label-2" id="pg-alt-2" type="range" min="0.1" max="5" step="0.1" value="1"></label></details>
-        <div class="initial-block">
-          <p class="ws-caption">Initial candidate probabilities</p>
-          <div id="pg-initial" class="viz viz--initial"></div>
-        </div>
-      </section>
-
-      <!-- SHARED RECURRENT NETWORK -->
-      <section class="ws ws--net" aria-labelledby="ws-net">
-        <h3 class="ws-title" id="ws-net">Shared recurrent network</h3>
-        <p class="mobile-pan-note">Swipe across the network to inspect every stage.</p>
-        <div class="viz viz--network" id="pg-network" role="img" aria-label="Shared latent transformation, applied state, recurrent feedback, and prediction head"></div>
-
-        <h3 class="ws-title ws-title--sub">Recurrent computation</h3>
-        <div class="control-row">
-          <div class="control">
-            <label class="control-label" for="pg-loops">Number of loops</label>
-            <input type="range" id="pg-loops" min="0" max="16" step="1" value="4">
-            <output class="control-value" for="pg-loops" id="pg-loops-out">4</output>
-            <p class="control-help">How many times is the shared network applied?</p>
-          </div>
-          <div class="control">
-            <label class="control-label" for="pg-eta">Update step size</label>
-            <input type="range" id="pg-eta" min="0" max="3" step="0.025" value="1">
-            <output class="control-value" for="pg-eta" id="pg-eta-out">1.00×</output>
-            <p class="control-help">How far does each update move the internal state?</p>
-            <p class="control-scale" aria-hidden="true"><span>0× — No update</span><span>1× — Original update</span><span>3× — Amplified update</span></p>
-          </div>
-        </div>
-
-        <details class="advanced" id="pg-advanced">
+ <div class="wrap">
+  <p class="label">Interactive Lab</p>
+  <h2 id="pg-title" class="display">Following relations one loop at a time</h2>
+  <p class="playground-disclosure">Hand-designed illustrative recurrence · Not trained language model output.</p>
+  <noscript><p>The interactive lab requires JavaScript. The research narrative remains available below.</p></noscript>
+  <div class="workspace lab-compact" id="playground-workspace">
+   <section class="lab-toolbar" aria-label="Experiment controls">
+    <div class="toolbar-task">
+     <label class="compact-control">Start<select id="pg-start"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+     <label class="compact-control">Relationships<select id="pg-relations"><option value="0">A → B → C → D → A</option><option value="1">A → C → D → B → A</option><option value="2">A → D → B → C → A</option></select></label>
+     <div class="compact-control"><span id="lbl-steps">Required steps</span><div class="segmented" role="group" aria-labelledby="lbl-steps"><button type="button" data-steps="1" aria-pressed="false">1</button><button type="button" data-steps="2" aria-pressed="true">2</button><button type="button" data-steps="3" aria-pressed="false">3</button></div></div>
+     <div id="pg-task" class="compact-task"></div>
+    </div>
+    <div class="toolbar-params">
+     <label class="compact-control">Initial prediction<select id="pg-initial-choice"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+     <div class="compact-control"><label for="pg-confidence" title="How strongly does the model favour its starting prediction?">Initial confidence <output id="pg-confidence-out" for="pg-confidence">65%</output></label><input type="range" id="pg-confidence" min="25" max="99" step="1" value="65"></div>
+     <div class="compact-control"><label for="pg-loops" title="How many times is the shared network applied?">Number of loops <output id="pg-loops-out" for="pg-loops">4</output></label><input type="range" id="pg-loops" min="0" max="16" step="1" value="4"></div>
+     <div class="compact-control"><label for="pg-eta" title="How far does each update move the internal state? 0× no update; 1× original; 3× amplified.">Update step size <output id="pg-eta-out" for="pg-eta">1×</output></label><input type="range" id="pg-eta" min="0" max="3" step="0.025" value="1"></div>
+     <button type="button" class="btn btn--quiet" id="pg-reset">Reset</button>
+    </div>
+   </section>
+   <section class="ws ws--net" aria-labelledby="ws-net"><h3 id="ws-net" class="ws-title">Shared recurrent network <button type="button" class="btn btn--quiet" id="pg-replay">Replay flow</button></h3><p class="mobile-pan-note">Swipe across the detailed network to inspect every stage.</p><div id="pg-network" class="viz viz--network"></div><p class="network-legend"><span class="signed-key">Blue + / amber −</span> signed contribution · coloured output paths = probability</p></section>
+   <section class="ws ws--traj" aria-labelledby="ws-traj"><h3 id="ws-traj" class="ws-title">Prediction dynamics across loops</h3><div id="pg-traj" class="viz viz--trajectory"></div><div class="inspection-line"><p id="pg-focus" class="viz-focus" aria-live="polite"></p><button id="pg-unpin" type="button" class="btn btn--quiet" hidden>Unpin</button></div><p class="chart-help">Hover to inspect · click / Enter to pin · Escape to release</p></section>
+   <section class="ws ws--out" aria-label="Current prediction summary"><div id="pg-output" class="viz viz--output"></div><p id="pg-verdict" class="ws-verdict"></p></section>
+   <div class="lab-secondary"><details class="advanced" id="pg-initial-details"><summary>Advanced initial distribution</summary><p class="control-help">Adjust relative shares of the other candidates. Shares are normalised; near 25%, they are blended toward equal shares so the selected prediction remains a co-leader. At 25%, all four candidates are equal.</p><label class="alt-control"><span id="pg-alt-label-0"></span><input aria-labelledby="pg-alt-label-0" id="pg-alt-0" type="range" min="0.1" max="5" step="0.1" value="1"></label><label class="alt-control"><span id="pg-alt-label-1"></span><input aria-labelledby="pg-alt-label-1" id="pg-alt-1" type="range" min="0.1" max="5" step="0.1" value="1"></label><label class="alt-control"><span id="pg-alt-label-2"></span><input aria-labelledby="pg-alt-label-2" id="pg-alt-2" type="range" min="0.1" max="5" step="0.1" value="1"></label><div id="pg-initial" class="viz viz--initial" aria-label="Initial probabilities"></div></details><details class="advanced" id="pg-advanced">
           <summary>Control individual updates</summary>
           <p class="control-help">Each loop has its own update size. Changing an earlier value recomputes all later states. Hidden overrides are preserved when the loop count changes; the global slider replaces all overrides.</p>
           <div class="eta-rows" id="pg-eta-rows"></div>
-        </details>
-
-        <div class="pg-actions"><button type="button" class="btn btn--quiet" id="pg-reset">Reset</button><button type="button" class="btn btn--quiet" id="pg-replay">Replay one update</button></div>
-        <p class="control-help">Pulses show computational order, not measured execution time. Probabilities always read the applied state. Update size is not computation cost.</p>
-        <details class="advanced" id="pg-model-details"><summary>Model details</summary><p>A fixed 12-dimensional recurrence stores two relation-memory banks and a four-dimensional latent readout bank. A fixed orthonormal transform encodes each bank; a separate, fixed linear head maps the final bank to four logits.</p><p><code>h_next = h + η × fθ(h, context)</code><br><code>z = 2 Rᵀ h_readout; p = softmax(z)</code></p><p>The context contains the starting token, the relation permutation and the required 1–3 hops. Memory banks propagate input relations; the update never receives the evaluator’s answer. The readout bank combines leakage, bounded feedback, signed rotational coupling and the current relation message.</p><p>Fixed coefficients: memory 0.45, leak 0.35, feedback 0.65, rotation 0.8, context 1.25. R is the orthonormal 4×4 Hadamard matrix. All coefficients and the prediction head are shared across steps and inputs.</p><p>Lines encode signed contributions to the proposed update, before the multiplier; zero contributions are hidden. Tile intensity uses a fixed smooth magnitude scale. The proposed update can differ substantially from the applied update. Initial confidence is calibrated through the prediction head; it is not a boundary-distance estimate.</p><p>This engineered circuit has a short, finite relation vocabulary and no learned linguistic representations. Rotational feedback can cause errors or repeated revisions. Bounded activations may yield very confident predictions; no logits or hidden states are clipped. <a href="./MODEL.md">Full equations and limitations</a>.</p></details>
-        <p id="pg-error" role="alert" hidden></p>
-      </section>
-
-      <!-- PREDICTION OUTPUT -->
-      <section class="ws ws--out" aria-labelledby="ws-out">
-        <h3 class="ws-title" id="ws-out">Prediction</h3>
-        <div id="pg-output" class="viz viz--output"></div>
-        <p class="ws-verdict" id="pg-verdict"></p>
-      </section>
-
-      <!-- DYNAMICS -->
-      <section class="ws ws--traj" aria-labelledby="ws-traj">
-        <h3 class="ws-title" id="ws-traj">Prediction dynamics across loops</h3>
-        <div class="viz viz--trajectory" id="pg-traj" role="img" aria-label="Probability of each candidate at the start and after every loop"></div>
-        <p class="control-help">Hover or focus a loop to inspect it. Click or press Enter to pin; Escape releases. Leaving returns to the final applied state.</p><button type="button" class="btn btn--quiet" id="pg-unpin" hidden>Return to final state</button><p class="viz-focus" id="pg-focus" aria-live="polite"></p>
-      </section>
-    </div>
+        </details><details class="advanced" id="pg-model-details"><summary>Model details</summary><p>A fixed 12-dimensional recurrence stores two relation-memory banks and a four-dimensional latent readout bank. A fixed orthonormal transform encodes each bank; a separate, fixed linear head maps the final bank to four logits.</p><p><code>h_next = h + η × fθ(h, context)</code><br><code>z = 2 Rᵀ h_readout; p = softmax(z)</code></p><p>The context contains the starting token, the relation permutation and the required 1–3 hops. Memory banks propagate input relations; the update never receives the evaluator’s answer. The readout bank combines leakage, bounded feedback, signed rotational coupling and the current relation message.</p><p>Fixed coefficients: memory 0.45, leak 0.35, feedback 0.65, rotation 0.8, context 1.25. R is the orthonormal 4×4 Hadamard matrix. All coefficients and the prediction head are shared across steps and inputs.</p><p>Solid paths encode signed contributions to the proposed update. Readout paths encode W_out[i,j] × h[j], while the four final paths encode actual probabilities. Faint dotted paths are fixed weights. Contributions below 0.015 in absolute value are hidden to reduce clutter; exact values remain available from the component tooltip and the trace. Tile intensity uses a fixed smooth magnitude scale. The proposed update can differ substantially from the applied update. Initial confidence is calibrated through the prediction head; it is not a boundary-distance estimate.</p><p>This engineered circuit has a short, finite relation vocabulary and no learned linguistic representations. Rotational feedback can cause errors or repeated revisions. Bounded activations may yield very confident predictions; no logits or hidden states are clipped. <a href="./MODEL.md">Full equations and limitations</a>. Visual mechanisms adapted from TensorFlow Playground (Apache-2.0) and Transformer Explainer (MIT); <a href="./THIRD_PARTY_NOTICES.md">source attribution and licences</a>.</p></details></div>
+   <p class="lab-flow-note">Flow illustrates computation, not execution timing. Update size is not computation cost.</p>
+   <p id="pg-error" role="alert" hidden></p>
   </div>
+ </div>
 </section>
 <!-- Transition: text only, deliberately unadorned -->
 <section class="section section--compact transition" aria-labelledby="transition-lede">

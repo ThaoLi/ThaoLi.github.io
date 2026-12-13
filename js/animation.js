@@ -1,13 +1,26 @@
-/* Illustrative flow order, never an execution-time measurement. */
-export function mountAnimation(host,paths) {
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');let visible=false,frame=0;
- const svg=host.querySelector('svg');
- const pulses=paths.map(path=>{const n=document.createElementNS('http://www.w3.org/2000/svg','circle');n.setAttribute('r','3');n.setAttribute('class','flow-pulse');n.style.display='none';svg.append(n);return {path,node:n};});
- function stop(){cancelAnimationFrame(frame);frame=0;pulses.forEach(p=>p.node.style.display='none');host.classList.remove('is-replaying');}
- const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)stop();});observer.observe(host);
- reduced.addEventListener('change',stop);
- function replay(active=true){stop();if(!active||!visible||reduced.matches)return;host.classList.add('is-replaying');const start=performance.now();
-  function tick(now){const t=(now-start)/1100;pulses.forEach((p,i)=>{const progress=t*2.2-i*.38;if(progress<0||progress>1){p.node.style.display='none';return;}const point=p.path.getPointAtLength(p.path.getTotalLength()*progress);p.node.setAttribute('cx',point.x);p.node.setAttribute('cy',point.y);p.node.style.display='';});if(t<1.1)frame=requestAnimationFrame(tick);else stop();}frame=requestAnimationFrame(tick);
+/* V0.3.1 adaptation of TensorFlow Playground updateWeightsUI's persistent
+ * stroke-dashoffset phase (Copyright 2016 Google Inc., Apache-2.0).
+ * See THIRD_PARTY_NOTICES.md and licenses/. No travelling particles.
+ * One scheduler coalesces numerical jobs and drives all SVG flow paths. */
+export function mountAnimation(host) {
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let visible=false,frame=0,pending=null,deadline=0,phase=0,last=0,frames=0;
+ function request(){if(!frame)frame=requestAnimationFrame(tick);}
+ function setActive(active,fade=0){host.dataset.flowActive=String(active);host.style.setProperty('--flow-opacity',fade);}
+ function tick(now){
+  frame=0;
+  const job=pending;pending=null;if(job)job();
+  const active=visible&&!reduced.matches&&host.dataset.updateActive==='true'&&now<deadline;
+  if(active){if(last)phase+=(now-last)*.04;last=now;frames++;host.style.setProperty('--flow-phase',`${-phase}px`);host.dataset.flowPhase=phase.toFixed(3);setActive(true,Math.min(1,(deadline-now)/220));}
+  else {last=0;setActive(false);}
+  if(pending||active)request();
  }
- return {replay,stop};
+ function schedule(job){pending=job;deadline=performance.now()+700;request();}
+ function replay(){deadline=performance.now()+1000;request();}
+ function settle(){deadline=Math.max(deadline,performance.now()+450);if(frame||pending)request();}
+ function stopFlow(){deadline=0;last=0;setActive(false);if(frame&&!pending){cancelAnimationFrame(frame);frame=0;}}
+ const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)stopFlow();});observer.observe(host);
+ reduced.addEventListener('change',()=>{if(reduced.matches)stopFlow();});
+ setActive(false);
+ return {schedule,replay,settle,stop:stopFlow,get phase(){return phase;},get frames(){return frames;},get pending(){return !!pending;}};
 }
