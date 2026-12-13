@@ -629,3 +629,9 @@
   .note { grid-template-columns: minmax(0, 1fr); }
   .note p { grid-column: 1; }
 }
+
+/* Researcher portrait: right of the introduction on desktop. */
+.intro-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:clamp(2rem,6vw,5rem);align-items:center;}
+.intro-photo{margin:0;width:260px;}
+.intro-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 45%;border-radius:4px;border:1px solid var(--rule);}
+@media(max-width:640px){.intro-layout{grid-template-columns:minmax(0,1fr);gap:1.5rem;}.intro-photo{width:180px;}}

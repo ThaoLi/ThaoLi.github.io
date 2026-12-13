@@ -1,7 +1,7 @@
-/* Canonical editable identity. ThaoLi is the verified GitHub handle, not an
- * inferred legal name. Empty fields stay hidden; do not add unverified details. */
+/* Canonical identity: name and portrait confirmed by the researcher.
+ * Empty fields stay hidden; do not add unverified details. */
 export const identity = {
- name:'ThaoLi', affiliation:'', email:'', background:'', github:'https://github.com/ThaoLi'
+ name:'Tianhao Li', portrait:'./assets/tianhao-li-portrait.png', affiliation:'', email:'', background:'', github:'https://github.com/ThaoLi'
 };
 export const agenda = [
  {question:'What makes additional computation useful?',body:'When do extra passes sharpen a prediction, redistribute alternative candidates, or change the leader? I want to identify what the initial state tells us about which kind of computation will be useful.'},

@@ -126,7 +126,8 @@ function renderIdentity() {
     const key = node.dataset.identity, value = identity[key];
     node.hidden = !value;
     if (!value) return;
-    if (key === 'github') { node.href = value; node.textContent = `GitHub · ${identity.name}`; }
+    if (key === 'portrait') { node.src = value; node.alt = `Portrait of ${identity.name}`; }
+    else if (key === 'github') { node.href = value; node.textContent = `GitHub · ${identity.name}`; }
     else if (key === 'email') { node.href = `mailto:${value}`; node.textContent = value; }
     else node.textContent = value;
   });
