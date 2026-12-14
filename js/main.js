@@ -1,12 +1,11 @@
 /* main.js — page behaviour that is not the playground.
  *
  * Renders the agenda column, keeps the section rail in sync with the reading
- * position, and handles the header and in-page scrolling. The playground is
- * mounted explicitly so a missing host degrades to static prose.
+ * position, and handles the header and in-page scrolling. MiniLoop has its own
+ * dedicated page; this script keeps the research homepage behaviour intact.
  */
 
 import { agenda, identity } from "../data/content.js";
-import { initPlayground } from "./playground.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -138,13 +137,8 @@ function boot() {
   initHeader();
   initRail();
   initSmoothScroll();
-  try {
-    window.recurrentLab = initPlayground();
-  } catch (error) {
-    /* The playground is an enhancement. If it cannot mount, the surrounding
-     * prose still has to read correctly, so the failure stays in the console. */
-    console.error("Playground failed to initialise.", error);
-  }
+  // MiniLoop is mounted on its dedicated /miniloop/ page.
+
 }
 
 if (document.readyState === "loading") {
