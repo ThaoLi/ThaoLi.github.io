@@ -1,0 +1,11 @@
+{
+  "default": "original-seed43",
+  "models": [
+    "original-seed42",
+    "original-seed43",
+    "original-seed44",
+    "balanced-seed42",
+    "balanced-seed43",
+    "balanced-seed44"
+  ]
+}

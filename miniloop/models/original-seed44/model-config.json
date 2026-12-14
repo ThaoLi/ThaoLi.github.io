@@ -1,0 +1,200 @@
+{
+  "name": "MiniLoop-32",
+  "architecture": {
+    "vocab_size": 16,
+    "max_length": 16,
+    "sequence_length": 13,
+    "hidden": 32,
+    "heads": 4,
+    "intermediate": 64,
+    "output_classes": 4,
+    "layer_norm_eps": 1e-05,
+    "gelu": "tanh"
+  },
+  "parameter_count": 9700,
+  "model_weight_bytes": 38800,
+  "total_weight_bytes": 39312,
+  "endianness": "little",
+  "linear_weight_order": "out,in",
+  "entry_convention": "First complete unmodified block application = H0 = loop0",
+  "max_additional_loops": 16,
+  "tokens": {
+    "A": 0,
+    "B": 1,
+    "C": 2,
+    "D": 3,
+    "BOS": 4,
+    "START": 5,
+    "H1": 6,
+    "H2": 7,
+    "H3": 8,
+    "H4": 9,
+    "H5": 10,
+    "H6": 11,
+    "QUERY": 12,
+    "RESERVED13": 13,
+    "RESERVED14": 14,
+    "RESERVED15": 15
+  },
+  "tensors": {
+    "token_embedding.weight": {
+      "shape": [
+        16,
+        32
+      ],
+      "offset_bytes": 0,
+      "length": 512,
+      "dtype": "float32"
+    },
+    "position_embedding.weight": {
+      "shape": [
+        16,
+        32
+      ],
+      "offset_bytes": 2048,
+      "length": 512,
+      "dtype": "float32"
+    },
+    "block.ln1.weight": {
+      "shape": [
+        32
+      ],
+      "offset_bytes": 4096,
+      "length": 32,
+      "dtype": "float32"
+    },
+    "block.ln1.bias": {
+      "shape": [
+        32
+      ],
+      "offset_bytes": 4224,
+      "length": 32,
+      "dtype": "float32"
+    },
+    "block.qkv.weight": {
+      "shape": [
+        96,
+        32
+      ],
+      "offset_bytes": 4352,
+      "length": 3072,
+      "dtype": "float32"
+    },
+    "block.qkv.bias": {
+      "shape": [
+        96
+      ],
+      "offset_bytes": 16640,
+      "length": 96,
+      "dtype": "float32"
+    },
+    "block.attn_out.weight": {
+      "shape": [
+        32,
+        32
+      ],
+      "offset_bytes": 17024,
+      "length": 1024,
+      "dtype": "float32"
+    },
+    "block.attn_out.bias": {
+      "shape": [
+        32
+      ],
+      "offset_bytes": 21120,
+      "length": 32,
+      "dtype": "float32"
+    },
+    "block.ln2.weight": {
+      "shape": [
+        32
+      ],
+      "offset_bytes": 21248,
+      "length": 32,
+      "dtype": "float32"
+    },
+    "block.ln2.bias": {
+      "shape": [
+        32
+      ],
+      "offset_bytes": 21376,
+      "length": 32,
+      "dtype": "float32"
+    },
+    "block.fc1.weight": {
+      "shape": [
+        64,
+        32
+      ],
+      "offset_bytes": 21504,
+      "length": 2048,
+      "dtype": "float32"
+    },
+    "block.fc1.bias": {
+      "shape": [
+        64
+      ],
+      "offset_bytes": 29696,
+      "length": 64,
+      "dtype": "float32"
+    },
+    "block.fc2.weight": {
+      "shape": [
+        32,
+        64
+      ],
+      "offset_bytes": 29952,
+      "length": 2048,
+      "dtype": "float32"
+    },
+    "block.fc2.bias": {
+      "shape": [
+        32
+      ],
+      "offset_bytes": 38144,
+      "length": 32,
+      "dtype": "float32"
+    },
+    "head.weight": {
+      "shape": [
+        4,
+        32
+      ],
+      "offset_bytes": 38272,
+      "length": 128,
+      "dtype": "float32"
+    },
+    "head.bias": {
+      "shape": [
+        4
+      ],
+      "offset_bytes": 38784,
+      "length": 4,
+      "dtype": "float32"
+    },
+    "centered_readout_pinv": {
+      "shape": [
+        32,
+        4
+      ],
+      "offset_bytes": 38800,
+      "length": 128,
+      "dtype": "float32"
+    }
+  },
+  "inverse_diagnostics": {
+    "rank": 3,
+    "singular_values": [
+      0.8223470873561596,
+      0.8041015321314738,
+      0.7689405169210602,
+      1.6716735667081967e-16
+    ],
+    "condition_nonzero": 1.0694547487872617
+  },
+  "weight_sha256": "a1e4c0c1ab90647275ef5b7a46330ff81de578d575a2862809ec1c0054ff53af",
+  "trained_checkpoint": {
+    "run": "standard-original-seed44",
+    "step": 4750
+  }
+}
