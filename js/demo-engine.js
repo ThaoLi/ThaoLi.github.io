@@ -8,7 +8,7 @@ export const DEFAULTS = {steps:2,start:0,relations:0,initial:0,confidence:.65,lo
 // Each context is an explicit directed relation cycle, not an outcome preset.
 export const RELATIONS = [[1,2,3,0],[2,0,3,1],[3,2,0,1]];
 export const R = [[1,1,1,1],[1,-1,1,-1],[1,1,-1,-1],[1,-1,-1,1]].map(row=>row.map(x=>x/2));
-export const WEIGHTS = Object.freeze({leak:.35,memory:.45,feedback:.65,rotation:.8,context:1.25,readout:2});
+export const WEIGHTS = Object.freeze({leak:.45,memory:.45,feedback:.45,rotation:.25,context:1.10,readout:2});
 export const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 export const norm=a=>Math.hypot(...a);
 export const encode=a=>R.map(row=>dot(row,a));
