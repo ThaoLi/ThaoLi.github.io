@@ -8,7 +8,7 @@ export const DEFAULTS = {steps:2,start:0,relations:0,initial:0,confidence:.65,lo
 // Each context is an explicit directed relation cycle, not an outcome preset.
 export const RELATIONS = [[1,2,3,0],[2,0,3,1],[3,2,0,1]];
 export const R = [[1,1,1,1],[1,-1,1,-1],[1,1,-1,-1],[1,-1,-1,1]].map(row=>row.map(x=>x/2));
-export const WEIGHTS = Object.freeze({leak:.45,memory:.45,feedback:.45,rotation:.25,context:1.10,readout:2});
+export const WEIGHTS = Object.freeze({leak:.55,memory:.15,feedback:.55,rotation:.20,context:.65,readout:2});
 export const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 export const norm=a=>Math.hypot(...a);
 export const encode=a=>R.map(row=>dot(row,a));
@@ -56,24 +56,30 @@ export function sharedUpdate(h,c) {
  // deeper banks must be constructed from current recurrent memory.
  const source=c.steps===1?c.input:c.steps===2?u:v;
  const message=encode(transport(source,c.edges));
- const activation=q.map(Math.tanh),rotated=activation.map((_,i)=>activation[(i+1)%4]-activation[(i+3)%4]);
+ const activation=q.map(Math.tanh);
+ // Context-conditioned skew coupling: R (T - T^T) R^T tanh(q).
+ // Input relations are permutations, so their inverse implements T^T.
+ const decodedActivation=decode(activation);
+ const inverseEdges=Array(4);c.edges.forEach((destination,source)=>{inverseEdges[destination]=source;});
+ const forward=transport(decodedActivation,c.edges),backward=transport(decodedActivation,inverseEdges);
+ const rotated=encode(forward.map((value,i)=>value-backward[i]));
  const du=encode(first.map((x,i)=>w.memory*(x-u[i])));
  const dv=encode(second.map((x,i)=>w.memory*(x-v[i])));
  const dq=q.map((x,i)=>-w.leak*x+w.feedback*activation[i]+w.rotation*rotated[i]+w.context*message[i]);
  const delta=[...du,...dv,...dq];
  const matrix=R.map((_,i)=>R.map((_,j)=>dot(R[i],transport(R[j],c.edges))));
+ const rotationMatrix=matrix.map((row,i)=>row.map((value,j)=>value-matrix[j][i]));
  const contributions=Array.from({length:12},()=>Array(12).fill(0));
  for(let i=0;i<4;i++) {
   contributions[i][i]=-w.memory*h[i];
   contributions[4+i][4+i]=-w.memory*h[4+i];
   for(let j=0;j<4;j++)contributions[4+i][j]+=w.memory*matrix[i][j]*h[j];
   contributions[8+i][8+i]=-w.leak*q[i]+w.feedback*activation[i];
-  contributions[8+i][8+(i+1)%4]+=w.rotation*activation[(i+1)%4];
-  contributions[8+i][8+(i+3)%4]-=w.rotation*activation[(i+3)%4];
+  for(let j=0;j<4;j++)contributions[8+i][8+j]+=w.rotation*rotationMatrix[i][j]*activation[j];
   if(c.steps>1)for(let j=0;j<4;j++)contributions[8+i][(c.steps===2?0:4)+j]+=w.context*matrix[i][j]*h[(c.steps===2?0:4)+j];
  }
  const external=[...encode(first).map(x=>w.memory*x),...Array(4).fill(0),...message.map(x=>c.steps===1?w.context*x:0)];
- return {delta,contributions,external,activation,message,rotated,contextVector:encode(c.input),memoryInput:encode(first),memoryNext:encode(second)};
+ return {delta,contributions,external,activation,message,rotated,rotationMatrix,contextVector:encode(c.input),memoryInput:encode(first),memoryNext:encode(second)};
 }
 function snapshot(h) {
  const logits=readout(h),probabilities=softmax(logits),ranking=rankingOf(probabilities),leaders=leadersOf(probabilities);
