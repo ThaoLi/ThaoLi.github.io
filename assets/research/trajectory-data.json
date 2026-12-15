@@ -1,0 +1,326 @@
+{
+  "description": "Empirical token trajectories; no model inference or new rollout generation",
+  "model": "Ouro-1.4B",
+  "dataset": "GSM8K",
+  "indexing": "h^0..h^3 are outputs of the first through fourth shared-stack applications",
+  "stored_precision": "top-10 log-probabilities and full-vocabulary entropy float16; hidden states float16",
+  "manuscript_commit": "2edf2ce83153adba298055a73c7c7a6c6a990d01",
+  "examples": [
+    {
+      "mode": "relaxation",
+      "problem_id": 67,
+      "rollout_id": 0,
+      "token_position": 60,
+      "candidate_probabilities": [
+        {
+          "token_id": 1530,
+          "token_repr": "' means'",
+          "role": "entry_leader",
+          "probabilities": [
+            0.5852919296085228,
+            0.6277732956505799,
+            0.7245057179369678,
+            0.8469296079231103
+          ],
+          "stored_logprobs": [
+            -0.53564453125,
+            -0.465576171875,
+            -0.322265625,
+            -0.1661376953125
+          ]
+        },
+        {
+          "token_id": 416,
+          "token_repr": "' can'",
+          "role": "competitor",
+          "probabilities": [
+            0.14791273425978155,
+            0.20375839759913703,
+            0.16165907687172876,
+            0.08927662129350428
+          ],
+          "stored_logprobs": [
+            -1.9111328125,
+            -1.5908203125,
+            -1.822265625,
+            -2.416015625
+          ]
+        },
+        {
+          "token_id": 3894,
+          "token_repr": "' gives'",
+          "role": "competitor",
+          "probabilities": [
+            0.1899237102413392,
+            0.15868719960758257,
+            0.09805118654354497,
+            0.05414900801006408
+          ],
+          "stored_logprobs": [
+            -1.6611328125,
+            -1.8408203125,
+            -2.322265625,
+            -2.916015625
+          ]
+        },
+        {
+          "token_id": 1986,
+          "token_repr": "' relationship'",
+          "role": "competitor",
+          "probabilities": [
+            0.04806715179633922,
+            0.007908289625315685,
+            0.015066033590869148,
+            0.009391326297462968
+          ],
+          "stored_logprobs": [
+            -3.03515625,
+            -4.83984375,
+            -4.1953125,
+            -4.66796875
+          ]
+        }
+      ],
+      "all_memberships": [
+        "relaxation"
+      ]
+    },
+    {
+      "mode": "verification",
+      "problem_id": 60,
+      "rollout_id": 1,
+      "token_position": 75,
+      "candidate_probabilities": [
+        {
+          "token_id": 1626,
+          "token_repr": "' To'",
+          "role": "entry_leader",
+          "probabilities": [
+            0.44635502430312013,
+            0.7827083600507019,
+            0.842701414118216,
+            0.7769017330916226
+          ],
+          "stored_logprobs": [
+            -0.806640625,
+            -0.2449951171875,
+            -0.171142578125,
+            -0.25244140625
+          ]
+        },
+        {
+          "token_id": 216,
+          "token_repr": "' '",
+          "role": "competitor",
+          "probabilities": [
+            0.020876302290864065,
+            0.0009744924856757053,
+            0.00041101740353382464,
+            0.00033546262790251185
+          ],
+          "stored_logprobs": [
+            -3.869140625,
+            -6.93359375,
+            -7.796875,
+            -8.0
+          ]
+        },
+        {
+          "token_id": 29490,
+          "token_repr": "' Convert'",
+          "role": "competitor",
+          "probabilities": [
+            0.009880546055246261,
+            0.016226756717304936,
+            0.015423314281384779,
+            0.023471857585985273
+          ],
+          "stored_logprobs": [
+            -4.6171875,
+            -4.12109375,
+            -4.171875,
+            -3.751953125
+          ]
+        },
+        {
+          "token_id": 378,
+          "token_repr": "' The'",
+          "role": "competitor",
+          "probabilities": [
+            0.27072800735661995,
+            0.13599771600064664,
+            0.08875504563653425,
+            0.13507121447513626
+          ],
+          "stored_logprobs": [
+            -1.306640625,
+            -1.9951171875,
+            -2.421875,
+            -2.001953125
+          ]
+        }
+      ],
+      "all_memberships": [
+        "verification"
+      ]
+    },
+    {
+      "mode": "deliberation",
+      "problem_id": 93,
+      "rollout_id": 2,
+      "token_position": 171,
+      "candidate_probabilities": [
+        {
+          "token_id": 7529,
+          "token_repr": "' calculate'",
+          "role": "entry_leader",
+          "probabilities": [
+            0.27125728970502744,
+            0.03323017683775805,
+            0.015423314281384779,
+            0.027441381669638998
+          ],
+          "stored_logprobs": [
+            -1.3046875,
+            -3.404296875,
+            -4.171875,
+            -3.595703125
+          ]
+        },
+        {
+          "token_id": 25832,
+          "token_repr": "' denote'",
+          "role": "competitor",
+          "probabilities": [
+            0.04159865266915964,
+            0.6677719247573186,
+            0.6570981536030548,
+            0.801563241391909
+          ],
+          "stored_logprobs": [
+            -3.1796875,
+            -0.40380859375,
+            -0.419921875,
+            -0.22119140625
+          ]
+        },
+        {
+          "token_id": 1042,
+          "token_repr": "' find'",
+          "role": "competitor",
+          "probabilities": [
+            0.15455774475698483,
+            0.2168996852022634,
+            0.08892856473212465,
+            0.07459340914038882
+          ],
+          "stored_logprobs": [
+            -1.8671875,
+            -1.5283203125,
+            -2.419921875,
+            -2.595703125
+          ]
+        },
+        {
+          "token_id": 803,
+          "token_repr": "' add'",
+          "role": "competitor",
+          "probabilities": [
+            0.19845607261390505,
+            0.04266839166070962,
+            0.1882617730152492,
+            0.06582845251961858
+          ],
+          "stored_logprobs": [
+            -1.6171875,
+            -3.154296875,
+            -1.669921875,
+            -2.720703125
+          ]
+        }
+      ],
+      "all_memberships": [
+        "deliberation"
+      ]
+    },
+    {
+      "mode": "instability",
+      "problem_id": 58,
+      "rollout_id": 0,
+      "token_position": 438,
+      "candidate_probabilities": [
+        {
+          "token_id": 17308,
+          "token_repr": "'Therefore'",
+          "role": "entry_leader",
+          "probabilities": [
+            0.47886903850371154,
+            0.58614991909038,
+            0.4666354107519783,
+            0.3995243882321927
+          ],
+          "stored_logprobs": [
+            -0.736328125,
+            -0.5341796875,
+            -0.76220703125,
+            -0.91748046875
+          ]
+        },
+        {
+          "token_id": 14344,
+          "token_repr": "'Thus'",
+          "role": "competitor",
+          "probabilities": [
+            0.3291215561085422,
+            0.3137434430186073,
+            0.36359351586223354,
+            0.5129994690767563
+          ],
+          "stored_logprobs": [
+            -1.111328125,
+            -1.1591796875,
+            -1.01171875,
+            -0.66748046875
+          ]
+        },
+        {
+          "token_id": 504,
+          "token_repr": "'The'",
+          "role": "competitor",
+          "probabilities": [
+            0.12107705413868601,
+            0.06171944461428739,
+            0.15156832736434045,
+            0.0786326123662112
+          ],
+          "stored_logprobs": [
+            -2.111328125,
+            -2.78515625,
+            -1.88671875,
+            -2.54296875
+          ]
+        },
+        {
+          "token_id": 29288,
+          "token_repr": "'Final'",
+          "role": "competitor",
+          "probabilities": [
+            0.007285457798938988,
+            0.02003736997801541,
+            0.009689438995080374,
+            0.005026814729667988
+          ],
+          "stored_logprobs": [
+            -4.921875,
+            -3.91015625,
+            -4.63671875,
+            -5.29296875
+          ]
+        }
+      ],
+      "all_memberships": [
+        "instability"
+      ]
+    }
+  ]
+}
