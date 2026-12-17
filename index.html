@@ -68,6 +68,12 @@
       <p>My research investigates the different behaviours that emerge during recurrent computation, their internal origins, and how understanding these behaviours can help us allocate computation more effectively.</p>
     </div>
 
+    <div class="prose prose--after cw-motivation" aria-labelledby="cw-motivation-title">
+      <h3 id="cw-motivation-title">Why Looped Language Models?</h3>
+      <p><span class="cw-point-num">01 —</span> Many reasoning tasks have an inherently iterative computational structure. Recurrent computation introduces an architectural inductive bias that aligns with this structure, potentially facilitating the learning of iterative algorithms. <sup class="cw-citation">[<a href="#cw-ref-1" role="doc-noteref" aria-label="Reference 1">1</a>, <a href="#cw-ref-2" role="doc-noteref" aria-label="Reference 2">2</a>]</sup></p>
+      <p><span class="cw-point-num">02 —</span> Looping opens a new axis in the scaling-law landscape by decoupling computational depth from parameter count. <sup class="cw-citation">[<a href="#cw-ref-3" role="doc-noteref" aria-label="Reference 3">3</a>, <a href="#cw-ref-4" role="doc-noteref" aria-label="Reference 4">4</a>]</sup> I see this as one motivation behind the growing industry interest in recurrent architectures.</p>
+    </div>
+
     <figure class="fig fig--arch">
       <div class="viz viz--architecture">
         <svg viewBox="0 0 660 300" role="img" aria-label="A conventional stack with distinct parameters per layer, beside a looped model that re-applies one shared block">
@@ -136,9 +142,15 @@
       </figcaption>
     </figure>
 
-    <div class="prose">
-
-    </div>
+    <section class="cw-references" aria-labelledby="cw-references-title">
+      <h3 id="cw-references-title" class="label">References</h3>
+      <ol class="cw-reference-list">
+        <li id="cw-ref-1"><span class="cw-ref-num">[1]</span><span>Saunshi et al. (2025). <a href="https://arxiv.org/abs/2502.17416">Reasoning with Latent Thoughts: On the Power of Looped Transformers</a>.</span></li>
+        <li id="cw-ref-2"><span class="cw-ref-num">[2]</span><span>Fan et al. (2025). <a href="https://arxiv.org/abs/2409.15647">Looped Transformers for Length Generalization</a>.</span></li>
+        <li id="cw-ref-3"><span class="cw-ref-num">[3]</span><span>Zhu et al. (2025). <a href="https://arxiv.org/abs/2510.25741">Scaling Latent Reasoning via Looped Language Models</a>.</span></li>
+        <li id="cw-ref-4"><span class="cw-ref-num">[4]</span><span>Schwethelm et al. (2026). <a href="https://arxiv.org/abs/2604.21106">How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models</a>.</span></li>
+      </ol>
+    </section>
   </div>
 </section>
 
