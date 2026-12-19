@@ -1,19 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-design="computational-modernism">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tianhao Li — Research</title>
 <meta name="description" content="How recurrent computation changes a model's predictions, and what determines whether an additional loop helps.">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FBFAF7'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%2333628F' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F7F8F2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F8F2'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23243BCD' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./css/base.css">
 <link rel="stylesheet" href="./css/layout.css">
 <link rel="stylesheet" href="./css/playground.css">
 <link rel="stylesheet" href="./miniloop/playground.css?v=home02">
 <link rel="stylesheet" href="./css/research-findings.css?v=narrative01">
+<link rel="stylesheet" href="./css/paper.css?v=ink3">
 </head>
-<body>
+<body class="home--modernism">
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
@@ -24,7 +26,6 @@
       <a href="#playground">Interactive Lab</a>
       <a href="#findings">Research Findings</a>
       <a href="#agenda">Research Agenda</a>
-      <a href="#tools">Research Tools</a>
       <a href="#about">About</a>
     </nav>
   </div>
@@ -36,7 +37,6 @@
     <li><a href="#playground"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Interactive Lab</span></a></li>
     <li><a href="#findings"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Research Findings</span></a></li>
     <li><a href="#agenda"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Research Agenda</span></a></li>
-    <li><a href="#tools"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Research Tools</span></a></li>
     <li><a href="#about"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">About</span></a></li>
   </ol>
 </nav>
@@ -62,8 +62,15 @@
 <!-- Current work -->
 <section class="section" id="current-work" aria-labelledby="cw-title">
   <div class="wrap">
-    <p class="label">Current Work</p>
-    <h2 id="cw-title" class="display">What makes additional recurrent computation useful?</h2>
+    <div class="cw-cover">
+      <h2 id="cw-title" class="display"><span class="cw-title-line">What makes additional</span> <span class="cw-title-line">recurrent computation</span> <span class="cw-title-line cw-title-accent">useful?</span></h2>
+      <svg class="cw-orbits" viewBox="0 0 360 272" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M140 10 C240 4 344 46 352 132 C359 211 275 267 146 262 C54 260 4 207 8 128 C12 55 61 11 140 10Z"/>
+        <path d="M163 48 C253 38 329 64 338 131 C348 190 277 239 169 229 C94 223 39 188 43 131 C47 83 103 55 163 48Z"/>
+        <path d="M207 86 C269 74 320 96 324 136 C327 177 278 207 211 197 C148 188 77 173 78 140 C79 112 145 94 207 86Z"/>
+      </svg>
+      <p class="label">Current Work</p>
+    </div>
     <div class="prose">
       <p>Looped language models repeatedly apply the same network to refine their internal representations before producing a prediction. However, additional computation does not necessarily contribute to prediction refinement in the same way.</p>
       <p>My research investigates the different behaviours that emerge during recurrent computation, their internal origins, and how understanding these behaviours can help us allocate computation more effectively.</p>
@@ -71,8 +78,8 @@
 
     <div class="prose prose--after cw-motivation" aria-labelledby="cw-motivation-title">
       <h3 id="cw-motivation-title">Why Looped Language Models?</h3>
-      <p><span class="cw-point-num">01 —</span> Many reasoning tasks have an inherently iterative computational structure. Recurrent computation introduces an architectural inductive bias that aligns with this structure, potentially facilitating the learning of iterative algorithms. <sup class="cw-citation">[<a href="#cw-ref-1" role="doc-noteref" aria-label="Reference 1">1</a>, <a href="#cw-ref-2" role="doc-noteref" aria-label="Reference 2">2</a>]</sup></p>
-      <p><span class="cw-point-num">02 —</span> Looping opens a new axis in the scaling-law landscape by decoupling computational depth from parameter count. <sup class="cw-citation">[<a href="#cw-ref-3" role="doc-noteref" aria-label="Reference 3">3</a>, <a href="#cw-ref-4" role="doc-noteref" aria-label="Reference 4">4</a>]</sup> I see this as one motivation behind the growing industry interest in recurrent architectures.</p>
+      <p><span class="cw-point-num">01 —</span> <span class="cw-point-text">Many reasoning tasks have an inherently iterative computational structure. Recurrent computation introduces an architectural inductive bias that aligns with this structure, potentially facilitating the learning of iterative algorithms. <sup class="cw-citation">[<a href="#cw-ref-1" role="doc-noteref" aria-label="Reference 1">1</a>, <a href="#cw-ref-2" role="doc-noteref" aria-label="Reference 2">2</a>]</sup></span></p>
+      <p><span class="cw-point-num">02 —</span> <span class="cw-point-text">Looping opens a new axis in the scaling-law landscape by decoupling computational depth from parameter count. <sup class="cw-citation">[<a href="#cw-ref-3" role="doc-noteref" aria-label="Reference 3">3</a>, <a href="#cw-ref-4" role="doc-noteref" aria-label="Reference 4">4</a>]</sup> I see this as one motivation behind the growing industry interest in recurrent architectures.</span></p>
     </div>
 
     <figure class="fig fig--arch">
@@ -82,6 +89,7 @@
             <marker id="arch-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto">
               <path d="M0 0 L8 4 L0 8 z" fill="#1b1d20"></path>
             </marker>
+            <marker id="arch-feedback-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#243BCD"></path></marker>
           </defs>
 
           <text x="0" y="14" class="viz-kicker">CONVENTIONAL TRANSFORMER</text>
@@ -127,7 +135,7 @@
             <line x1="382" y1="60" x2="382" y2="94" stroke="#1b1d20" stroke-width="1" marker-end="url(#arch-arrow)"></line>
             <text x="394" y="60" class="viz-minuscule">h</text>
 
-            <path d="M322 178 C 258 178, 258 114, 322 114" fill="none" stroke="#a87328" stroke-width="1.6" marker-end="url(#arch-arrow)"></path>
+            <path d="M322 178 C 258 178, 258 114, 322 114" fill="none" stroke="#a87328" stroke-width="1.6" marker-end="url(#arch-feedback-arrow)"></path>
             <text x="236" y="234" class="viz-minuscule" fill="#a87328">hidden state returns</text>
 
             <line x1="382" y1="198" x2="382" y2="238" stroke="#1b1d20" stroke-width="1" marker-end="url(#arch-arrow)"></line>
@@ -156,7 +164,7 @@
 </section>
 
 <!-- MiniLoop: interactive directly on the homepage -->
-<section class="section section--paper" id="playground" aria-labelledby="pg-title"><div id="miniloop" class="wrap"><div class="mini-intro"><p class="label">Interactive research</p><h2 id="pg-title">MiniLoop: Exploring Learned Recurrent Computation</h2><p>An interactive, 9,700-parameter recurrent Transformer trained from scratch on multi-hop relational reasoning tasks. All trajectories are generated by genuine model inference running locally in your browser.</p><p>Explore how initial confidence, recurrent depth, and update magnitude influence predictions. Additional computation can strengthen a prediction, correct an earlier mistake, or disrupt an already correct answer.</p></div>
+<section class="section section--paper" id="playground" aria-labelledby="pg-title"><div id="miniloop" class="wrap"><div class="mini-intro"><p class="label">Interactive research</p><h2 id="pg-title"><span class="mini-title-accent">MiniLoop:</span> Exploring Learned Recurrent Computation</h2><p>An interactive, 9,700-parameter recurrent Transformer trained from scratch on multi-hop relational reasoning tasks. All trajectories are generated by genuine model inference running locally in your browser.</p><p>Explore how initial confidence, recurrent depth, and update magnitude influence predictions. Additional computation can strengthen a prediction, correct an earlier mistake, or disrupt an already correct answer.</p></div>
 <p class="mini-guidance">Try changing the initial confidence, number of loops, and update magnitude. Observe how different starting conditions produce different predictive trajectories.</p>
 <div class="workspace lab-compact" id="mini-workspace" aria-busy="true">
 <section class="lab-toolbar" aria-label="Playground controls"><div class="toolbar-task">
@@ -193,7 +201,7 @@
  <div class="prose"><p>We define four non-exclusive patterns of recurrent computation: relaxation, verification, deliberation, and instability.</p></div>
  <article class="finding narrative-finding" aria-labelledby="f2-title"><div class="finding-head"><p class="finding-num">Finding 01</p><h3 class="finding-title" id="f2-title">Understanding the internal origins of these patterns</h3></div>
  <div class="prose"><p>The behaviour of a recurrent update depends not only on the update itself, but also on the internal representation on which it operates.</p><p>We investigate how entry-state geometry and subsequent recurrent dynamics differ across the four patterns.</p></div>
- <figure class="fig geometry-figure"><div class="pattern-key" aria-label="Pattern colours"><span class="pattern-name" style="--pattern:#33628f">Relaxation</span><span class="pattern-name" style="--pattern:#6c7a86">Verification</span><span class="pattern-name" style="--pattern:#a87328">Deliberation</span><span class="pattern-name" style="--pattern:#b45c48">Instability</span></div><div class="research-figure-scroll" tabindex="0" aria-label="Replayed decision surfaces; scroll horizontally on a small screen"><img src="./assets/research/decision-terrain.webp" width="2000" height="1267" alt="Four empirical replay-derived decision surfaces showing entry states, successive update directions and pairwise reversals for selected Ouro token trajectories." loading="lazy" decoding="async"></div><figcaption><span class="fig-num">Fig. 1</span>Separate recorded Ouro-1.4B GSM8K examples in two local linear coordinates, with decision surfaces fitted to replayed entry perturbations. Arrows connect four recorded states; the contact line marks equal logits. Surface colour represents potential height, normalised within each panel, not pattern identity. This is a local diagnostic construction, not a global hidden-state landscape.</figcaption><p class="figure-mobile-help">Swipe across the figure to inspect the panels.</p></figure>
+ <figure class="fig geometry-figure"><div class="pattern-key" aria-label="Pattern colours"><span class="pattern-name" style="--pattern:#33628f">Relaxation</span><span class="pattern-name" style="--pattern:#6c7a86">Verification</span><span class="pattern-name" style="--pattern:#a87328">Deliberation</span><span class="pattern-name" style="--pattern:#b45c48">Instability</span></div><div class="research-figure-scroll" tabindex="0" aria-label="Replayed decision surfaces; scroll horizontally on a small screen"><img src="./assets/research/decision-terrain-paper.webp" width="2000" height="1267" alt="Four empirical replay-derived decision surfaces showing entry states, successive update directions and pairwise reversals for selected Ouro token trajectories." loading="lazy" decoding="async"></div><figcaption><span class="fig-num">Fig. 1</span>Separate recorded Ouro-1.4B GSM8K examples in two local linear coordinates, with decision surfaces fitted to replayed entry perturbations. Arrows connect four recorded states; the contact line marks equal logits. Surface colour represents potential height, normalised within each panel, not pattern identity. This is a local diagnostic construction, not a global hidden-state landscape.</figcaption><p class="figure-mobile-help">Swipe across the figure to inspect the panels.</p></figure>
  <div class="prose prose--after"><p>Trajectories exhibiting deliberation and instability begin closer to the estimated full-depth decision boundaries in our matched comparisons. The contrast remains when boundary distance is expressed in units of mean update size.</p><p>These findings suggest that susceptibility to prediction revision depends partly on the geometry of the initial representation, rather than update magnitude alone.</p></div>
  <div class="research-table-scroll"><table class="research-table geometry-table"><caption>Signal/control median ratios across Ouro-1.4B and Ouro-2.6B on GSM8K and MATH500. A ratio of 1 means equal medians; rows compare each signal with its own controls.</caption><thead><tr><th scope="col">Pattern</th><th scope="col">Estimated boundary distance</th><th scope="col">Relative update magnitude</th><th scope="col">Boundary distance / mean update</th></tr></thead><tbody><tr><th scope="row"><span class="pattern-name" style="--pattern:#33628f">Relaxation</span></th><td>0.90–1.03</td><td>0.90–0.96</td><td>0.96–1.17</td></tr><tr><th scope="row"><span class="pattern-name" style="--pattern:#6c7a86">Verification</span></th><td>0.86–1.15</td><td>0.97–1.05</td><td>0.82–1.08</td></tr><tr><th scope="row"><span class="pattern-name" style="--pattern:#a87328">Deliberation</span></th><td>0.48–0.58</td><td>1.09–1.20</td><td>0.43–0.55</td></tr><tr><th scope="row"><span class="pattern-name" style="--pattern:#b45c48">Instability</span></th><td>0.53–0.67</td><td>1.19–1.33</td><td>0.45–0.60</td></tr></tbody></table></div><p class="table-mobile-help">Swipe to view all columns.</p>
  <p class="research-note">Controls match problem, token type, position and entry-entropy strata where available—not update magnitude or entry margin. Normalising distance by mean update size is not a magnitude-matched experiment. The deliberation distance contrast is not consistent in an exploratory non-crossing-only subset. These comparisons are observational; boundary distance and pairwise crossing do not define or fully determine the patterns.</p>
@@ -217,21 +225,6 @@
   </div>
 </section>
 
-<!-- Research tools -->
-<section class="section section--compact" id="tools" aria-labelledby="tools-title">
-  <div class="wrap wrap--narrow">
-    <p class="label">Research Tools</p>
-    <div class="tools-head">
-      <h2 id="tools-title" class="display display--sm">Mathematical Research Discovery</h2>
-      <p class="tools-status">Experimental research prototype</p>
-    </div>
-    <div class="prose">
-      <p>An experimental framework for investigating mathematical questions in machine learning through theorem-level retrieval, proof attempts, counterexamples, and structured mathematical composition.</p>
-      
-    </div>
-  </div>
-</section>
-
 <!-- About -->
 <section class="section section--compact" id="about" aria-labelledby="about-title">
   <div class="wrap wrap--narrow">
@@ -251,7 +244,7 @@
 
 <div class="pg-tooltip" id="pg-tooltip" role="tooltip" hidden></div>
 <script type="module" src="./js/main.js"></script>
-<script type="module" src="./miniloop/playground.js?v=home02"></script>
+<script type="module" src="./miniloop/playground.js?v=ink3"></script>
 </body>
 </html>
 

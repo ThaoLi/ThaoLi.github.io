@@ -1,0 +1,153 @@
+/* One sheet, two entry points. Loaded after the page and instrument styles.
+   The only stationary surface above the page is the sticky masthead. */
+:root[data-design="computational-modernism"] {
+  --bg: #F7F8F2;
+  --bg-paper: var(--bg);
+  --surface: var(--bg);
+  --series-a: var(--ink);
+  --series-b: #495BB1;
+  --series-c: var(--blue);
+  --series-d: #5B6058;
+  --chart-grid: #D8DAD4;
+  --hidden-positive: var(--blue);
+  --hidden-negative: var(--acid);
+  --rule: #C9CCC5;
+  --rule-strong: var(--ink);
+  --ink-2: #343733;
+  --ink-3: #4A4F49;
+  --ink-4: #585D56;
+  background: var(--bg);
+  color-scheme: light;
+}
+
+/* One flat, untextured canvas from the author introduction to the footer. */
+body.home--modernism,
+.home--modernism main,
+.home--modernism .section,
+.home--modernism #playground.section,
+.home--modernism .section.transition,
+.home--modernism .site-footer,
+.home--modernism .mini-footer,
+.home--modernism .intro-photo,
+.home--modernism .fig,
+.home--modernism .viz,
+.home--modernism .research-figure-scroll,
+.home--modernism .research-table-scroll,
+.home--modernism .research-table,
+.home--modernism .adaptive-row,
+.home--modernism .computation-highlight,
+.home--modernism .pattern-card {
+  background: transparent;
+}
+.home--modernism .site-header,
+.home--modernism .site-header.is-stuck,
+.home--modernism .rail-label {
+  background: var(--bg);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+/* Keep the running head quiet; the main rules are set to the text width. */
+.home--modernism .site-header,
+.home--modernism .site-header.is-stuck { border-bottom: 1px solid transparent; }
+.home--modernism .header-inner { position: relative; }
+.home--modernism .site-header.is-stuck .header-inner::after {
+  content: ''; position: absolute; bottom: -1px; height: 1px;
+  left: var(--gutter); right: var(--gutter); background: var(--rule);
+}
+.home--modernism .section > .wrap::before { background: var(--ink); }
+.home--modernism .section.transition > .wrap::before,
+.home--modernism .section--intro > .wrap::before { content: none; }
+.home--modernism .fig--arch svg rect[fill="#fff"] { fill: none; }
+.home--modernism .fig--arch line[stroke="#e5e1d8"] { stroke: var(--rule); }
+.home--modernism .geometry-figure .research-figure-scroll { border: none; }
+.home--modernism .geometry-figure img { background: transparent; }
+.home--modernism .pattern-card { border: none; box-shadow: none; }
+.home--modernism .research-table .adaptive-row { background: transparent; }
+.home--modernism .research-table .adaptive-row th { box-shadow: none; color: var(--blue); font-weight: 600; }
+.home--modernism .research-table .adaptive-row > * { border-top: 1px solid var(--rule); }
+
+/* Printed instrument, not a white app embedded in a tinted page. */
+.home--modernism #mini-workspace,
+.home--modernism #mini-workspace :is(.ws,.lab-toolbar,.lab-secondary,.lab-flow-note,.advanced,.advanced-grid,.compact-task),
+.home--modernism #mini-workspace .advanced-grid fieldset,
+.home--modernism #mini-workspace .compact-control select,
+.home--modernism #mini-workspace .advanced select,
+.home--modernism #mini-workspace .btn:not([aria-pressed="true"]):not(:active) {
+  background: transparent;
+  box-shadow: none;
+}
+.home--modernism #mini-workspace select option { background-color: var(--bg); color: var(--ink); }
+.home--modernism #mini-workspace .btn:not([aria-pressed="true"]):hover { border-color: var(--blue); }
+.home--modernism #mini-workspace #pg-natural[aria-pressed="true"] { background: var(--blue); color: var(--bg); }
+.home--modernism #mini-workspace .btn:active { background: var(--acid); color: var(--ink); }
+/* The same two inks and secondary tints carry through both charts. */
+#pg-graph .shared-block { fill: none; stroke: var(--blue); stroke-width: 1.4; }
+#pg-graph .shared-return { stroke-width: 1.7; }
+#pg-graph .graph-edge { opacity: .88; stroke-width: 1.7; }
+#pg-graph .graph-node circle { fill: var(--bg); fill-opacity: 1; stroke-width: 1.6; }
+#pg-graph .graph-node circle[stroke-width="2.5"] { fill: var(--acid); stroke: var(--ink); stroke-width: 2.4; }
+#pg-graph .graph-node circle[stroke-width="2.5"] + text { fill: var(--ink); }
+#pg-graph .graph-node text { font-size: 15px; font-weight: 700; }
+#pg-graph .mini-state-tile { rx: 0; ry: 0; stroke: var(--ink); stroke-width: .48; }
+#pg-graph .state-key { fill: var(--ink); }
+.home--modernism #pg-graph .viz-kicker { fill: var(--blue); font-weight: 600; }
+.home--modernism .fig--arch text[fill="#a87328"] { fill: var(--blue); }
+
+/* Distinguish B/D in grayscale too. Series IDs stay stable across steps. */
+#mini-workspace .trajectory-line { stroke-width: 2.5; stroke-linejoin: round; }
+#mini-workspace .trajectory-line[data-candidate="1"], #pg-graph .graph-edge[data-candidate="1"] { stroke-dasharray: 8 4; }
+#mini-workspace .trajectory-line[data-candidate="3"], #pg-graph .graph-edge[data-candidate="3"] { stroke-dasharray: 1 5; stroke-linecap: round; }
+#mini-workspace .trajectory-dot { r: 3px; }
+#mini-workspace .trajectory-dot[data-candidate="1"] { fill: var(--bg); stroke: var(--series-b); stroke-width: 1.7; }
+#mini-workspace .trajectory-dot[data-candidate="3"] { fill: var(--bg); stroke: var(--series-d); stroke-width: 1.7; }
+#mini-workspace .trajectory-legend span { gap: 7px; }
+#mini-workspace .trajectory-legend b, #mini-workspace .out-token { color: var(--candidate); font-weight: 700; }
+#mini-workspace .trajectory-legend b::before { content: ''; display: inline-block; width: 16px; border-top: 2px solid currentColor; vertical-align: .28em; margin-right: 6px; }
+#mini-workspace .trajectory-legend span:nth-child(2) b::before { border-top-style: dashed; }
+#mini-workspace .trajectory-legend span:nth-child(4) b::before { border-top-style: dotted; }
+#mini-workspace .trajectory-legend .is-leading output, #mini-workspace .is-leading .out-prob {
+  background-color: var(--acid); color: var(--ink); font-weight: 700; box-shadow: 3px 0 var(--acid), -3px 0 var(--acid);
+}
+.home--modernism #mini-workspace .ws-title { font-weight: 700; font-size: 17px; letter-spacing: -.02em; }
+.home--modernism #mini-workspace .ws--out, .home--modernism #mini-workspace .lab-toolbar { border-color: var(--ink); }
+.home--modernism #mini-workspace .ws--out { border-top-width: 2px; }
+.home--modernism #mini-workspace .out-bar { height: 7px; }
+.home--modernism #mini-workspace .out-state, .home--modernism #mini-workspace .viz-focus { font: 600 14px/1.55 var(--font-mono); color: var(--blue); }
+.home--modernism #mini-workspace .mini-entry-summary { color: var(--ink); }
+.home--modernism #mini-workspace .mini-entry-summary span { font-weight: 600; }
+.home--modernism #mini-workspace .out-row { grid-template-columns: 1rem minmax(20px,1fr) 6ch 2ch; gap: 9px; }
+.home--modernism #mini-workspace .out-prob { justify-self: end; }
+.home--modernism #mini-workspace .out-flag { color: var(--ink-3); }
+@media (max-width: 1100px) {
+  .home--modernism #mini-workspace .trajectory-legend { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px 18px; }
+}
+@media (max-width: 405px) {
+  .home--modernism #mini-workspace .out-rows { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .home--modernism #mini-workspace .out-flag:empty { display: none; }
+}
+/* The four operational pattern marks are separate from the candidate IDs. */
+.home--modernism .pattern-name::before { width: 8px; height: 8px; border: 1.5px solid var(--blue); background: var(--blue); }
+.home--modernism .pattern-name[style*="#6c7a86"]::before { background: transparent; }
+.home--modernism .pattern-name[style*="#a87328"]::before { border-color: var(--ink); background: var(--ink); }
+.home--modernism .pattern-name[style*="#b45c48"]::before { border-color: var(--ink); background: var(--acid); }
+.home--modernism #mini-workspace .out-bar { background: var(--rule); }
+.home--modernism #mini-workspace .ws-title { letter-spacing: 0; }
+.home--modernism #mini-workspace :is(.ws,.advanced-grid,.toolbar-task,.toolbar-params,.lab-secondary) { min-width: 0; }
+.home--modernism .header-nav a[aria-current] { color: var(--blue); }
+
+/* Standalone /miniloop/ uses the same ink, page measure and paper as the lab. */
+.home--modernism main#miniloop .mini-intro { padding: clamp(34px,5vw,68px) 0 0; border-top: 2px solid var(--ink); }
+.home--modernism main#miniloop .mini-intro h1 {
+  font: 700 clamp(34px,3.7vw,48px)/1.09 var(--font-display);
+  letter-spacing: -.035em; max-width: 30ch; margin-bottom: 24px;
+}
+.home--modernism main#miniloop .mini-intro > p:not(.label) { font-size: var(--step-1); max-width: 68ch; margin-bottom: 16px; }
+.home--modernism main#miniloop .mini-method { margin-bottom: 42px; }
+.home--modernism .mini-footer { font: 14px/1.55 var(--font-mono); flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .home--modernism .mini-footer { flex-direction: column; gap: 12px; }
+  .home--modernism #mini-workspace .compact-control select { min-width: 0; max-width: 100%; }
+}
+@media print, (forced-colors: active) {
+  :root[data-design="computational-modernism"] { --bg: #fff; }
+}

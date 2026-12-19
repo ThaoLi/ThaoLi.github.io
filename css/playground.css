@@ -158,3 +158,104 @@
 @media(max-width:520px){.toolbar-task{grid-template-columns:64px minmax(0,1fr);}.compact-control .segmented button{padding:2px 0;}}
 /* Keep the preserved rail in the gutter of the compact lab at 1280px. */
 @media(min-width:1280px) and (max-width:1399px){.rail:has(a[href='#playground'].is-current) a{flex-direction:row-reverse;}.rail:has(a[href='#playground'].is-current) a.is-current:not(:hover):not(:focus-visible) .rail-label{opacity:0;}}
+
+/* Computational Modernism lab presentation, scoped to the research homepage. */
+.home--modernism #mini-workspace { grid-template-columns: minmax(0,1fr) minmax(0,1.05fr); gap: 0; border: 0; background: var(--bg); margin-top: 0; }
+.home--modernism #mini-workspace .lab-toolbar { gap: 0; background: var(--bg); padding: 18px 0 20px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.home--modernism #mini-workspace .toolbar-task { grid-template-columns: minmax(76px,.55fr) minmax(220px,1.7fr) minmax(124px,.8fr) minmax(0,2.6fr); gap: 22px; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--rule); }
+.home--modernism #mini-workspace .toolbar-params { grid-template-columns: minmax(112px,.9fr) repeat(3,minmax(130px,1fr)) minmax(190px,auto); align-items: start; gap: 24px; padding-top: 18px; }
+.home--modernism #mini-workspace .compact-control { gap: 6px; color: var(--ink); font: 14px/1.45 var(--font-ui); min-width: 0; }
+.home--modernism #mini-workspace .compact-control select { height: 38px; font: 15px/1.5 var(--font-ui); padding: 6px 8px; border-radius: 0; }
+.home--modernism #mini-workspace .compact-control input[type="range"] { height: 32px; }
+.home--modernism #mini-workspace .compact-control output { font: 14px/1.45 var(--font-mono); color: var(--blue); float: right; }
+.home--modernism #mini-workspace .compact-task { padding-left: 22px; border-left: 1px solid var(--rule); min-width: 0; }
+.home--modernism #mini-workspace .task-prompt { font: 16px/1.45 var(--font-ui); margin-bottom: 5px; }
+.home--modernism #mini-workspace .task-answer { font: 14px/1.5 var(--font-ui); color: var(--ink-3); }
+.home--modernism #mini-workspace .mini-actions { gap: 8px; height: auto; padding-top: 22px; align-items: flex-start; justify-content: flex-end; }
+.home--modernism #mini-workspace .mini-actions .btn { font: 500 14px/1.4 var(--font-ui); padding: 8px 10px; min-height: 38px; }
+.home--modernism #pg-natural[aria-pressed="true"] { color: var(--bg); background: var(--blue); border-color: var(--blue); }
+.home--modernism #pg-natural[aria-pressed="true"]:focus-visible { outline-color: var(--ink); }
+.home--modernism #mini-workspace .compact-control:has(:disabled), .home--modernism #mini-workspace fieldset:disabled { opacity: .68; }
+.home--modernism #mini-workspace .training-tick { position: relative; top: auto; left: auto; right: auto; width: 100%; height: 20px; margin-top: -4px; font: 12px/1.5 var(--font-ui); color: var(--ink-3); }
+.home--modernism #mini-workspace .training-tick span { left: calc(31.25% + 2.625px); }
+.home--modernism #mini-workspace .training-tick span::before { top: -6px; height: 5px; border-color: var(--ink-3); }
+.home--modernism #mini-workspace .mini-entry-summary { gap: 12px; padding-top: 12px; margin: 10px 0 0; border-top: 1px solid var(--rule); font: 14px/1.6 var(--font-mono); }
+.home--modernism #mini-workspace .ws { background: var(--bg); }
+.home--modernism #mini-workspace .ws--net { padding: 24px 24px 24px 0; }
+.home--modernism #mini-workspace .ws--traj { padding: 24px 0 24px 24px; border-left: 1px solid var(--rule); }
+.home--modernism #mini-workspace .ws-title { font: 600 16px/1.45 var(--font-ui); color: var(--ink); letter-spacing: 0; text-transform: none; min-height: 24px; padding: 0; border: 0; margin-bottom: 16px; }
+.home--modernism #mini-workspace .chart-help { font: 14px/1.5 var(--font-ui); color: var(--ink-3); margin: 12px 0 0; }
+.home--modernism #pg-graph { overflow-x: auto; }
+.home--modernism #pg-graph svg { max-height: none; }
+.home--modernism #pg-traj, .home--modernism #pg-counter-traj { overflow-x: auto; overflow-y: hidden; }
+.home--modernism #pg-traj svg, .home--modernism #pg-counter-traj svg { max-height: none; }
+.home--modernism #mini-workspace .trajectory-legend { gap: 10px 18px; font: 14px/1.5 var(--font-mono); }
+.home--modernism #mini-workspace .trajectory-legend output { font: inherit; }
+.home--modernism #mini-workspace .chart-axis { font: 12px var(--font-mono); }
+.home--modernism #mini-workspace .chart-training { stroke: var(--ink-4); }
+.home--modernism #mini-workspace .inspection-line { gap: 10px; align-items: center; margin-top: 12px; }
+.home--modernism #mini-workspace .viz-focus { font: 14px/1.5 var(--font-mono); color: var(--ink-2); }
+.home--modernism #mini-workspace .ws--out { padding: 22px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.home--modernism #mini-workspace .out-head { font: 14px/1.5 var(--font-ui); gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.home--modernism #mini-workspace .out-rows { gap: 24px; }
+.home--modernism #mini-workspace .out-row { grid-template-columns: 1rem minmax(32px,1fr) 5.2ch 2ch; gap: 7px; font: 15px/1.5 var(--font-mono); }
+.home--modernism #mini-workspace .out-bar, .home--modernism #mini-workspace .out-bar-fill { border-radius: 0; }
+.home--modernism #mini-workspace .out-prob { font-size: 15px; }
+.home--modernism #mini-workspace .out-rank { font-size: 13px; }
+.home--modernism #mini-workspace .out-flag { position: static; grid-column: 1/-1; min-height: 1.5em; font: 13px/1.5 var(--font-ui); }
+.home--modernism #mini-workspace .ws-verdict { font: 14px/1.55 var(--font-ui); color: var(--ink-3); margin-top: 14px; }
+.home--modernism #mini-workspace .lab-secondary { padding: 0; background: var(--bg); }
+.home--modernism #mini-workspace .advanced { padding-block: 20px; margin: 0; }
+.home--modernism #mini-workspace .advanced > summary { font: 500 15px/1.5 var(--font-mono); color: var(--blue); min-height: 32px; }
+.home--modernism #mini-workspace .advanced > summary::before { color: var(--blue); font-size: 14px; transform: none; }
+.home--modernism #mini-workspace .advanced[open] > summary::before { transform: rotate(90deg); }
+.home--modernism #mini-workspace .advanced-grid { gap: 24px 36px; padding-top: 20px; }
+.home--modernism #mini-workspace .advanced-grid fieldset { padding: 16px 0 0; border: 0; border-top: 1px solid var(--rule); background: var(--bg); }
+.home--modernism #mini-workspace .advanced-grid legend { font: 500 14px/1.5 var(--font-ui); color: var(--ink); padding: 0 8px 0 0; }
+.home--modernism #mini-workspace .control-label { font: 14px/1.5 var(--font-ui); }
+.home--modernism #mini-workspace .control select { font-size: 15px; min-height: 38px; }
+.home--modernism #mini-workspace .control-help, .home--modernism #mini-workspace .advanced p { max-width: none; font: 14px/1.55 var(--font-ui); color: var(--ink-3); }
+.home--modernism #mini-workspace .entry-probabilities { gap: 12px; font: 14px/1.5 var(--font-mono); }
+.home--modernism #mini-workspace .edge-controls { gap: 12px; font: 14px/1.5 var(--font-ui); }
+.home--modernism #mini-workspace .alt-row { grid-template-columns: minmax(92px,1fr) minmax(80px,1.5fr) 30px; font: 14px/1.5 var(--font-ui); }
+.home--modernism #mini-workspace .alt-row output { font: 14px/1.5 var(--font-mono); }
+.home--modernism #mini-workspace .eta-row { grid-template-columns: 62px minmax(0,1fr) 40px 32px; gap: 8px; }
+.home--modernism #mini-workspace .eta-row-label, .home--modernism #mini-workspace .eta-row-out { font-size: 14px; }
+.home--modernism #mini-workspace .eta-row-reset { min-height: 32px; border-radius: 0; font-size: 14px; }
+.home--modernism #mini-workspace .comparison-controls { font: 14px/1.5 var(--font-ui); gap: 16px 24px; }
+.home--modernism #mini-workspace .comparison-controls select { width: 68px; }
+.home--modernism #mini-workspace .lab-flow-note { font: 14px/1.55 var(--font-ui); color: var(--ink-3); padding: 16px 0 0; }
+.home--modernism .mini-method { font: 14px/1.55 var(--font-ui); color: var(--ink-3); max-width: 92ch; margin: 20px 0 0; }
+.home--modernism .pg-tooltip { border-radius: 0; font-size: 14px; }
+@media (max-width: 899px) {
+  .home--modernism #mini-workspace { display: flex; flex-direction: column; }
+  .home--modernism #mini-workspace .toolbar-task { grid-template-columns: minmax(90px,.7fr) minmax(0,1.8fr); gap: 16px 20px; }
+  .home--modernism #mini-workspace .toolbar-params { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 24px; }
+  .home--modernism #mini-workspace .mini-actions { grid-column: 1/-1; padding: 0; justify-content: flex-start; }
+  .home--modernism #mini-workspace .ws--traj { order: 1; border-left: 0; padding: 24px 0; }
+  .home--modernism #mini-workspace .ws--out { order: 2; }
+  .home--modernism #mini-workspace .ws--net { order: 3; padding: 24px 0; border-bottom: 1px solid var(--rule); }
+  .home--modernism #mini-workspace .out-rows { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 24px; }
+  .home--modernism #mini-workspace .advanced-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 640px) {
+  .home--modernism #mini-workspace .compact-control select, .home--modernism #mini-workspace .control select { font-size: 16px; height: 44px; }
+  .home--modernism #mini-workspace .compact-control input[type="range"] { height: 44px; }
+  .home--modernism #mini-workspace .mini-actions .btn { min-height: 44px; }
+  .home--modernism #mini-workspace .compact-task { padding-left: 0; border: 0; }
+  .home--modernism #mini-workspace .task-prompt { font-size: 15px; }
+  .home--modernism #mini-workspace .task-answer { font-size: 14px; }
+  .home--modernism #pg-graph svg { min-width: 540px; }
+  .home--modernism #pg-traj svg, .home--modernism #pg-counter-traj svg { min-width: 420px; }
+  .home--modernism #mini-workspace .training-tick { font-size: 12px; }
+  .home--modernism #mini-workspace .trajectory-legend { font-size: 13px; gap: 8px 14px; }
+  .home--modernism #mini-workspace .eta-row { grid-template-columns: 62px minmax(0,1fr) 40px 44px; }
+  .home--modernism #mini-workspace .eta-row-reset, .home--modernism #mini-workspace .advanced > summary { min-height: 44px; }
+}
+@media (max-width: 359px) {
+  .home--modernism #mini-workspace .out-rows { grid-template-columns: minmax(0,1fr); }
+}
+.home--modernism #pg-graph .viz-kicker { font: 500 10px var(--font-mono); letter-spacing: 0; }
+.home--modernism #pg-graph .graph-label { font-size: 12px; }
+.home--modernism #pg-graph .graph-note { font-size: 11px; }
+.home--modernism #mini-workspace .training-label { font-size: 10px; }

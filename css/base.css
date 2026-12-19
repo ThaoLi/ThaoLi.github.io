@@ -417,3 +417,75 @@ select {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Computational Modernism — homepage only; /miniloop/ retains its theme. */
+:root[data-design="computational-modernism"] {
+  --bg: #F7F8F2;
+  --bg-paper: var(--bg);
+  --surface: var(--bg);
+  --ink: #242622;
+  --ink-2: #393C36;
+  --ink-3: #555A51;
+  --ink-4: #60655B;
+  --blue: #243BCD;
+  --blue-mid: #243BCD;
+  --blue-soft: #EDF0F8;
+  --acid: #DCE845;
+  --rule: #C7CAC0;
+  --rule-strong: var(--ink);
+  --font-display: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-prose: var(--font-display);
+  --font-ui: var(--font-display);
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --max: 1280px;
+  --max-narrow: var(--max);
+  --measure: 65ch;
+  --gutter: clamp(20px, 5vw, 64px);
+  --section-y: clamp(44px, 6vw, 84px);
+  --step-1: 18px;
+  --step-2: 28px;
+  --step-3: 32px;
+  --step-4: 44px;
+  --step-5: 52px;
+  --radius: 0px;
+  --header-height: 72px;
+}
+html[data-design="computational-modernism"] { scroll-padding-top: 0; }
+.home--modernism { font-size: 18px; line-height: 1.6; font-feature-settings: 'kern' 1, 'liga' 1, 'lnum' 1; overflow-x: visible; }
+.home--modernism ::selection { background: var(--acid); color: var(--ink); }
+.home--modernism h1, .home--modernism h2, .home--modernism h3, .home--modernism h4 { font-weight: 700; line-height: 1.1; letter-spacing: -.035em; font-style: normal; }
+.home--modernism a { color: var(--blue); text-decoration-line: underline; text-decoration-color: currentColor; text-underline-offset: .2em; }
+.home--modernism a:hover { text-decoration-thickness: 2px; }
+.home--modernism :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 0; }
+.home--modernism .label { font: 500 15px/1.5 var(--font-mono); color: var(--blue); letter-spacing: 0; text-transform: none; margin-bottom: 18px; }
+.home--modernism .display { font-size: clamp(40px, 4vw, 52px); line-height: 1.07; max-width: 26ch; margin-bottom: 24px; }
+.home--modernism .display--sm { font-size: clamp(32px, 3.4vw, 40px); }
+.home--modernism .prose { max-width: var(--measure); }
+.home--modernism .prose > p { font-size: 18px; line-height: 1.6; }
+.home--modernism .footnote { font-size: 15px; line-height: 1.5; color: var(--ink-3); }
+.home--modernism .fig figcaption { font: 14px/1.55 var(--font-ui); color: var(--ink-3); max-width: 90ch; margin-top: 16px; }
+.home--modernism .fig-num { font: 13px/1.5 var(--font-mono); color: var(--blue); letter-spacing: 0; text-transform: none; }
+.home--modernism .control-value, .home--modernism .out-prob, .home--modernism .research-table, .home--modernism output { font-variant-numeric: lining-nums tabular-nums; }
+.home--modernism .btn { border-radius: 0; min-height: 38px; border: 1px solid var(--ink); padding: 7px 12px; font: 500 14px/1.4 var(--font-ui); box-shadow: none; letter-spacing: 0; }
+.home--modernism .btn:hover { border-color: var(--blue); color: var(--blue); }
+.home--modernism .btn:active { background: var(--acid); color: var(--ink); }
+.home--modernism select { border-radius: 0; min-height: 38px; border: 1px solid var(--rule-strong); padding: 6px 8px; font: 15px/1.5 var(--font-ui); }
+.home--modernism input[type="range"] { height: 32px; margin: 0; }
+.home--modernism input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 0; background: var(--ink-3); }
+.home--modernism input[type="range"]::-moz-range-track { height: 2px; border-radius: 0; background: var(--ink-3); }
+.home--modernism input[type="range"]::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -6px; border-radius: 0; border: 0; background: var(--blue); }
+.home--modernism input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 0; border: 0; background: var(--blue); }
+.home--modernism input[type="range"]:hover::-webkit-slider-thumb { background: var(--blue); }
+.home--modernism input[type="checkbox"] { accent-color: var(--blue); width: 17px; height: 17px; }
+@media (max-width: 899px) {
+  :root[data-design="computational-modernism"] { --header-height: 112px; }
+}
+@media (max-width: 640px) {
+  :root[data-design="computational-modernism"] { --step-1: 17px; --section-y: 46px; }
+  .home--modernism { font-size: 17px; }
+  .home--modernism .prose > p { font-size: 17px; line-height: 1.58; }
+  .home--modernism .display { font-size: clamp(34px, 8vw, 42px); }
+  .home--modernism select { font-size: 16px; min-height: 44px; }
+  .home--modernism .btn { min-height: 44px; }
+  .home--modernism input[type="range"] { height: 44px; }
+}
