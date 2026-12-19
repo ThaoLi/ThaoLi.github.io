@@ -1,10 +1,9 @@
 /* Canonical identity: name and portrait confirmed by the researcher.
  * Empty fields stay hidden; do not add unverified details. */
 export const identity = {
- name:'Tianhao Li', portrait:'./assets/tianhao-li-portrait.png', affiliation:'', email:'', background:'', github:'https://github.com/ThaoLi'
+ name:'Tianhao Li', portrait:'./assets/tianhao-li-portrait.png', affiliation:'', email:'T.Li-64@sms.ed.ac.uk', background:'', github:''
 };
 export const agenda = [
- {question:'What makes additional computation useful?',body:'When do extra passes sharpen a prediction, redistribute alternative candidates, or change the leader? I want to identify what the initial state tells us about which kind of computation will be useful.'},
- {question:'How does learning shape computation?',body:'How do the training objective and data shape the transformation learned by a recurrent block? I am interested in connecting optimisation geometry to the computations that a network actually uses.'},
- {question:'Can learned mechanisms generalise beyond their training distributions?',body:'Which features of a learned mechanism survive a change in the data distribution? Compositional generalisation offers a way to test whether an explanation identifies something reusable.'}
+ {question:'What is universal about learned representations?',body:'Which aspects of internal representations converge across different initialisations, architectures, training data and objectives? How should we measure this convergence, and where does it break down?'},
+ {question:'When does limited experience give rise to reusable generative mechanisms?',body:'What observations, interventions and learning sequences enable models to discover structures that can be recombined in unseen situations? How can we identify and test these mechanisms?'}
 ];
