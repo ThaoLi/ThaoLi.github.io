@@ -1,0 +1,90 @@
+/* Local refinements: research introduction, figure key and three primary sliders. */
+.home--modernism #current-work .cw-introduction .research-vision {
+  font-size: 1.12em; line-height: 1.5; font-weight: 500;
+}
+.home--modernism .research-vision > span { color: var(--blue); }
+.home--modernism .mini-guidance .try-it { color: var(--ink); background: var(--acid); padding-inline: 3px; }
+.home--modernism .mini-guidance strong { color: var(--blue); font-weight: 600; }
+.home--modernism .figure-guide { border-block: 1px solid var(--rule); padding-block: 20px; margin-top: 28px; }
+.home--modernism .figure-guide h4 { font: 600 18px/1.35 var(--font-ui); letter-spacing: -.015em; margin: 0 0 18px; }
+.home--modernism .figure-key { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 36px; margin: 0; }
+.home--modernism .figure-key > div { min-width: 0; }
+.home--modernism .figure-key dt { display: flex; align-items: center; gap: 12px; font: 600 16px/1.4 var(--font-ui); color: var(--ink); }
+.home--modernism .figure-key svg { width: 36px; height: 34px; flex: 0 0 36px; }
+.home--modernism .figure-key dd { margin: 8px 0 0 48px; font: 15px/1.55 var(--font-ui); color: var(--ink-2); max-width: 62ch; }
+.home--modernism .figure-key var { font-family: var(--font-ui); }
+/* Track and native input share the same 22px-thumb travel. No filled gradient. */
+.home--modernism #mini-workspace .primary-range {
+  --slider-thumb: 22px;
+  --slider-percent: 0%; --slider-offset: 0px;
+  position: relative; width: 100%; min-width: 0; isolation: isolate;
+}
+.home--modernism #mini-workspace .primary-range::before,
+.home--modernism #mini-workspace .primary-range::after {
+  content: ''; position: absolute; top: calc(50% - 2.5px); height: 5px;
+  left: 11px; pointer-events: none; z-index: -1;
+}
+.home--modernism #mini-workspace .primary-range::before { right: 11px; background: var(--rule); }
+.home--modernism #mini-workspace .primary-range::after { width: calc(var(--slider-percent) - var(--slider-offset)); background: var(--blue); }
+.home--modernism #mini-workspace .primary-range input[type="range"] {
+  display: block; width: 100%; height: 36px; margin: 0; padding: 0;
+  appearance: none; -webkit-appearance: none; background: transparent; cursor: grab;
+}
+.home--modernism #mini-workspace .primary-range input::-webkit-slider-runnable-track { height: 5px; background: transparent; border-radius: 0; }
+.home--modernism #mini-workspace .primary-range input::-moz-range-track { height: 5px; background: transparent; border-radius: 0; }
+.home--modernism #mini-workspace .primary-range input::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8.5px;
+  border: 2px solid var(--blue); border-radius: 5px; background-color: var(--blue);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M7 5v8M11 5v8' stroke='white' stroke-width='1.3'/%3E%3C/svg%3E");
+  box-shadow: none; cursor: grab; transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.home--modernism #mini-workspace .primary-range input::-moz-range-thumb {
+  width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--blue); border-radius: 5px; background-color: var(--blue);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M7 5v8M11 5v8' stroke='white' stroke-width='1.3'/%3E%3C/svg%3E");
+  cursor: grab; transition: transform 120ms ease, box-shadow 120ms ease;
+}
+@media (hover: hover) {
+  .home--modernism #mini-workspace .primary-range input:enabled:hover::-webkit-slider-thumb { transform: scale(1.06); box-shadow: 0 0 0 4px rgb(36 59 205 / 10%); }
+  .home--modernism #mini-workspace .primary-range input:enabled:hover::-moz-range-thumb { transform: scale(1.06); box-shadow: 0 0 0 4px rgb(36 59 205 / 10%); }
+}
+.home--modernism #mini-workspace .primary-range.is-adjusting input,
+.home--modernism #mini-workspace .primary-range input:active { cursor: grabbing; }
+.home--modernism #mini-workspace .primary-range.is-adjusting input::-webkit-slider-thumb {
+  background-color: var(--acid); border-color: var(--blue); transform: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M7 5v8M11 5v8' stroke='%23243BCD' stroke-width='1.3'/%3E%3C/svg%3E");
+}
+.home--modernism #mini-workspace .primary-range.is-adjusting input::-moz-range-thumb {
+  background-color: var(--acid); border-color: var(--blue); transform: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M7 5v8M11 5v8' stroke='%23243BCD' stroke-width='1.3'/%3E%3C/svg%3E");
+}
+.home--modernism #mini-workspace .primary-range input:disabled { cursor: not-allowed; }
+.home--modernism #mini-workspace .primary-range input:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.home--modernism #mini-workspace .compact-control:has(.is-adjusting) output { color: var(--bg); background: var(--blue); box-shadow: 3px 0 var(--blue), -3px 0 var(--blue); }
+.home--modernism #mini-workspace .compact-control:has(#pg-loops) .training-tick span {
+  left: calc(var(--training-percent, 31.25%) + var(--training-offset, 4.125px));
+}
+.home--modernism #mini-workspace .slider-cue {
+  display: none; position: absolute; left: calc(11px + var(--slider-percent) - var(--slider-offset)); top: 50%;
+  width: 22px; height: 22px; box-sizing: border-box;
+  border: 2px solid var(--blue); border-radius: 5px; background-color: var(--blue);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M7 5v8M11 5v8' stroke='white' stroke-width='1.3'/%3E%3C/svg%3E");
+  transform: translate(-50%,-50%); opacity: 0; pointer-events: none;
+}
+.home--modernism #mini-workspace .primary-range.is-cued .slider-cue { display: block; animation: slider-invitation 1.5s ease-out 2; }
+@keyframes slider-invitation {
+  0% { transform: translate(-50%,-50%); opacity: 0; }
+  15% { transform: translate(-50%,-50%); opacity: .6; }
+  75% { transform: translate(calc(-50% + var(--cue-distance)), -50%); opacity: .5; }
+  100% { transform: translate(calc(-50% + var(--cue-distance)), -50%); opacity: 0; }
+}
+@media (max-width: 699px) {
+  .home--modernism .figure-key { grid-template-columns: minmax(0,1fr); gap: 18px; }
+}
+@media (max-width: 640px) {
+  .home--modernism #mini-workspace .primary-range input[type="range"] { height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home--modernism #mini-workspace .primary-range input::-webkit-slider-thumb { transition: none; }
+  .home--modernism #mini-workspace .primary-range input::-moz-range-thumb { transition: none; }
+  .home--modernism #mini-workspace .primary-range.is-cued .slider-cue { display: none; animation: none; }
+}
