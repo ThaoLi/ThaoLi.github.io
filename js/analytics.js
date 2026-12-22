@@ -110,24 +110,26 @@
       ['finding_02_view', document.getElementById('f3-title')?.closest('article')],
       ['open_questions_view', document.getElementById('agenda')],
     ].filter(([, element]) => element);
-    const records = new Map(targets.map(([name, element]) => [element, { name, timer: null }]));
-    function visible(element) {
+    const records = new Map(targets.map(([name, element]) => [element, {
+      name, minimum: name === 'demo_view' ? 0.3 : 0.1, timer: null,
+    }]));
+    function visible(element, minimum) {
       if (document.visibilityState !== 'visible') return false;
       const r = element.getBoundingClientRect();
       const width = Math.max(0, Math.min(r.right, innerWidth) - Math.max(0, r.left));
       const height = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(0, r.top));
-      return r.width > 0 && r.height > 0 && width * height / (r.width * r.height) >= 0.1;
+      return r.width > 0 && r.height > 0 && width * height / (r.width * r.height) >= minimum;
     }
     function update(element) {
       const record = records.get(element);
       if (!record || seen.has(record.name)) return;
-      if (!visible(element)) {
+      if (!visible(element, record.minimum)) {
         clearTimeout(record.timer);
         record.timer = null;
       } else if (!record.timer) {
         record.timer = setTimeout(() => {
           record.timer = null;
-          if (!visible(element)) return;
+          if (!visible(element, record.minimum)) return;
           once(record.name);
           observer.unobserve(element);
           records.delete(element);
@@ -136,7 +138,7 @@
     }
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => update(entry.target));
-    }, { threshold: [0, 0.1] });
+    }, { threshold: [0, 0.1, 0.3] });
     records.forEach((_, element) => observer.observe(element));
     document.addEventListener('visibilitychange', () => records.forEach((_, element) => update(element)));
   }

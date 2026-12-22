@@ -16,11 +16,11 @@ Blocked or offline analytics never prevent page navigation, PDF opening/download
 
 “Once per visit” here means **once per HTML document lifetime**, including its restored back/forward-cache lifetime; a full reload/new document can record again. Umami's native Visits/Visitors have their own definitions.
 
-All five view events require at least **10% of the actual target area** inside the viewport, continuously for **1 second**, with the document visible. Leaving the viewport or hiding the document resets the dwell timer. They use IntersectionObserver and the existing DOM, never a navigation click. No IntersectionObserver means these optional view events are omitted.
+`demo_view` requires at least **30% of the actual workspace area** inside the viewport. The other four view events retain their **10% target-area** threshold. All five require continuous visibility for **1 second**, with the document visible. Leaving the viewport or hiding the document resets the dwell timer. They use IntersectionObserver and the existing DOM, never a navigation click. No IntersectionObserver means these optional view events are omitted.
 
 | Event | Definition |
 |---|---|
-| `demo_view` | Once: the actual `#mini-workspace` controls/charts region meets the visibility rule, not the MiniLoop introduction. |
+| `demo_view` | Once: at least 30% of the actual `#mini-workspace` controls/charts region meets the one-second visibility rule, not the MiniLoop introduction. |
 | `demo_interact` | Once: first trusted user operation that changes an effective parameter in `window.miniLoop.state`. |
 | `demo_control_change` | Every completed valid adjustment; its only data property is `control`. A pointer/touch slider gesture commits on release/cancel; a keyboard adjustment commits on key release (held-key repeats are grouped); assistive input commits on native change/blur. Returning to the original effective value is not counted. |
 | `demo_engaged` | Once: the third completed valid parameter adjustment. |
